@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>RadiantBiz proposal system</title>
+<meta name="claude:search" content="A proposal maker for a business setup consultancy. Paste a proposal from Word, fill in the client details, see the pages, and download a branded PDF on letterhead: a cover, a one-page company profile, and an engagement agreement with standard terms and a signature page. White editing panel beside navy preview pages. Also known as a quotation or letterhead PDF generator.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <svg id="logo" viewBox="1290 1310 5800 1100" role="img" aria-label="RadiantBiz Corporate Services (DIFC) Limited"></svg>
+  <h1>Proposal system</h1>
+  <div class="acts">
+    <button id="new" class="plain" type="button">New<span> proposal</span></button>
+    <button id="save" class="main" type="button">Download PDF</button>
+  </div>
+</header>
+<nav class="tabs" aria-label="View">
+  <button type="button" data-view="write" aria-pressed="true">Write</button>
+  <button type="button" data-view="pages" aria-pressed="false">Pages <span id="tabcount"></span></button>
+</nav>
+<main data-view="write">
+  <section class="write" aria-label="Proposal content">
+    <p id="notice" role="status" hidden></p>
+    <div id="diff" role="region" aria-labelledby="diffHead" tabindex="-1" hidden>
+      <h2 id="diffHead"></h2>
+      <ul id="diffList"></ul>
+      <details><summary>Show the text you gave</summary><pre id="origin"></pre></details>
+    </div>
+    <p class="hint" id="sampleNote" hidden>The client, wording and prices in the samples are made up. <button type="button" class="link" id="new2">Clear it and paste your own</button></p>
+    <h2 id="edLabel">Proposal text</h2>
+    <p class="hint">Paste the content as you have it: notes, a chat, an email or a full document. The page fills in the client, the scope, the exclusions and the fees. The standard sections, the RadiantBiz page and the signature page are added to every proposal.</p>
+    <div class="tools" role="toolbar" aria-label="Text format">
+      <button type="button" data-do="h3">Subheading</button><button type="button" data-do="p">Text</button>
+      <button type="button" data-do="bold" aria-label="Bold"><b>B</b></button><button type="button" data-do="italic" aria-label="Italic"><i>I</i></button>
+      <button type="button" data-do="ul">Bullets</button><button type="button" data-do="ol">Numbers</button>
+      <button type="button" data-do="table">Table</button><button type="button" data-do="break">New page</button><button type="button" data-do="undo">Undo</button>
+      <span id="rowTools" hidden><button type="button" data-do="rowadd">Add row</button><button type="button" data-do="rowdel">Delete row</button></span>
+    </div>
+    <div id="editor" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="edLabel" spellcheck="true" data-empty="Paste or type the content here"></div>
+    <div class="sort">
+      <button type="button" class="plain" id="sort">Sort into sections</button>
+      <button type="button" class="main" id="sortAi" hidden>Sort with AI</button>
+      <p class="hint" id="sortHint">Pasted notes are sorted at once. If you type here instead, press the button when you are done.</p>
+    </div>
+
+    <details class="fixed"><summary>Standard sections in every proposal</summary><p class="hint">This wording is fixed. It is printed as it stands and never sent to the AI.</p><div id="fixed"></div></details>
+
+    <h2>Details</h2>
+    <div class="grid">
+      <label>Client name<input id="f-client" autocomplete="off"></label>
+      <label>Client's title or position<input id="f-position" autocomplete="off"></label>
+      <label>Client company<input id="f-company" autocomplete="off"></label>
+      <label>Client email<input id="f-email" autocomplete="off" inputmode="email"></label>
+      <label>Client phone<input id="f-phone" autocomplete="off" inputmode="tel"></label>
+      <label>Client address<input id="f-address" autocomplete="off"></label>
+      <label>Consultant<input id="f-consultant" autocomplete="off"></label>
+      <label>Consultant's role<input id="f-role" autocomplete="off"></label>
+      <label>Reference number<input id="f-ref" autocomplete="off" placeholder="ENG-YYYY-XXXX"></label>
+      <label>Subject line on the cover (optional)<input id="f-title" autocomplete="off"></label>
+      <label>Date<input id="f-date" type="date"></label>
+      <label>Valid until<input id="f-valid" type="date"></label>
+    </div>
+
+    <h2>Photos</h2>
+    <p class="hint">Optional. Photos are cropped to fit their space.</p>
+    <div class="photos">
+      <div class="shot" data-slot="cover"><span>Cover</span><label class="pick"><input type="file" accept="image/*" id="ph-cover"><em>Choose photo</em></label><button type="button" class="link" hidden>Remove</button></div>
+      <div class="shot" data-slot="team"><span>Team or office</span><label class="pick"><input type="file" accept="image/*" id="ph-team"><em>Choose photo</em></label><button type="button" class="link" hidden>Remove</button></div>
+      <div class="shot" data-slot="offer"><span>In section 2</span><label class="pick"><input type="file" accept="image/*" id="ph-offer"><em>Choose photo</em></label><button type="button" class="link" hidden>Remove</button></div>
+    </div>
+    <label class="check"><input type="checkbox" id="o-slots"> Show empty photo spaces in the PDF</label>
+
+    <p class="private" id="private">The proposal text and photos stay in this browser. Nothing is uploaded.</p>
+  </section>
+  <section class="pages" aria-label="PDF pages">
+    <div class="bar"><strong id="count">Making the pages</strong><span id="state" role="status"></span></div>
+    <ul id="checks"></ul>
+    <div id="sheets"></div>
+  </section>
+</main>
+<footer role="group" aria-labelledby="rdLabel">
+  <span id="rdLabel">Load a sample</span>
+  <button type="button" data-load="full" aria-pressed="false">Full sample<span>9 pages</span></button><button type="button" data-load="short" aria-pressed="false">Short sample<span>7 pages</span></button><button type="button" data-load="blank" aria-pressed="false">Blank template<span>Fill in the brackets</span></button>
+</footer>
+<script src="vendor/pdfkit.standalone.js"></script>
+<script src="vendor/pdf.worker.min.js"></script>
+<script src="vendor/pdf.min.js"></script>
+<script src="fonts.js"></script>
+<script src="brand.js"></script>
+<script src="parse.js"></script>
+<script src="layout.js"></script>
+<script src="tidy.js"></script>
+<script src="template.js"></script>
+<script src="runs.js"></script>
+<script src="sample.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

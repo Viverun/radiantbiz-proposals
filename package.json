@@ -1,0 +1,13 @@
+{
+  "name": "radiantbiz-proposal-system",
+  "private": true,
+  "scripts": {
+    "build": "node build/min.js && python3 build/standalone.py",
+    "test": "node build/apptest.js && node build/labeltest.js"
+  },
+  "devDependencies": {
+    "js-tiktoken": "1.0.21",
+    "jsdom": "31.3.0",
+    "terser": "5.51.4"
+  }
+}

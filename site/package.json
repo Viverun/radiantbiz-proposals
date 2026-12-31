@@ -1,0 +1,16 @@
+{
+  "name": "radiantbiz-proposals",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node build.mjs" },
+  "dependencies": {
+    "@vercel/functions": "4.0.9",
+    "@expo-google-fonts/caladea": "0.4.2",
+    "@expo-google-fonts/montserrat": "0.4.2",
+    "@expo-google-fonts/roboto": "0.4.3",
+    "@expo-google-fonts/source-sans-3": "0.4.2",
+    "pdfjs-dist": "3.11.174",
+    "pdfkit": "0.21.0"
+  }
+}

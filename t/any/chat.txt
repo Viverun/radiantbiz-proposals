@@ -1,0 +1,8 @@
+[30/12/2026, 10:02] Sara: new lead, Tom Becker from Becker Robotics GmbH
+[30/12/2026, 10:03] Sara: tom@becker.example +49 30 000000
+[30/12/2026, 10:05] Ali: what does he need
+[30/12/2026, 10:06] Sara: branch office in difc and 3 visas
+[30/12/2026, 10:07] Ali: branch setup 5,000 usd one time, visas 950 usd each so 2,850, office 6,000 usd a year
+[30/12/2026, 10:08] Sara: total 13,850 usd
+[30/12/2026, 10:09] Ali: dont tell him about the 10% discount yet
+[30/12/2026, 10:10] Sara: no legal translation. pay 50% now rest on licence

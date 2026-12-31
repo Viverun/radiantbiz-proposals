@@ -67,7 +67,7 @@ window.PS_TIDY = (() => {
     return {text: lines.join('\n'), chat, names: [...names]};
   }
   function toLines(src, chat) {
-    const raw = src.split('\n'), max = Math.max(...raw.map(l => l.trim().length)), out = [], wrapped = !chat && max < 130 && raw.filter(l => l.trim().length >= max - 16).length >= 3;
+    const raw = src.split('\n'), max = Math.max(...raw.map(l => l.trim().length)), out = [], wrapped = !chat && max < 130 && raw.filter((l, i) => l.trim().length >= max - 16 && (raw[i + 1] || '').trim() && !BUL.test(raw[i + 1])).length >= 3; // long lines that carry on, not a list of long bullets
     let gap = true;
     for (const [i, r] of raw.entries()) {
       const cells = r.includes('\t') || / \| /.test(r) ? r.trim().replace(/^\||\|$/g, '').split(/\s*\t+\s*|\s+\|\s+/).map(x => x.trim()) : [];
@@ -78,7 +78,7 @@ window.PS_TIDY = (() => {
       if (!t) { gap = true; continue; }
       const last = out[out.length - 1], bullet = BUL.test(t), num = /^(\d{1,2})[.)]\s+/.exec(t);
       // hard line breaks from mail or PDF: the line above ran to the full width and this one carries on
-      if (last && !gap && !bullet && !num && last.len > 58 && wrapped && last.len >= max - 16 && !/[.:!?]$/.test(last.t) && !headKind(t)) { last.t += ' ' + t; last.len = t.length; continue; }
+      if (last && !gap && !bullet && !num && last.len > 58 && wrapped && last.len >= max - 16 && !/[.:!?]$/.test(last.t) && !headKind(t) && !/^[a-z][a-z' ]{2,28}:(\s|$)/i.test(t)) { last.t += ' ' + t; last.len = t.length; continue; }
       out.push({t: t.replace(BUL, '').replace(/^\d{1,2}[.)]\s+|^\d{1,2}(\.\d{1,2})+[.)]?\s+(?=[A-Z])/, ''), li: bullet, ord: !!num, gap, len: t.length, ...(hash ? {hash} : {})}); gap = false;
     }
     for (const l of out) if (l.cells) { if (l.cells.length < 2) delete l.cells; else { const w = l.cells[0], paid = w.findIndex((x, i) => i && amounts(x, false).length); if (paid > 0) l.cells.unshift(w.map((_, i) => i === 0 ? 'Cost component' : i === paid ? 'Amount' : FREQ.test(w[i]) ? 'Frequency' : '')); const n = Math.max(...l.cells.map(x => x.length)), ac = l.cells[0].reduce((a, h, i) => i && /amount|fee|price|cost|total|usd|aed/i.test(h) ? i : a, 0); for (const c of l.cells) { const j = c.length < n && ac ? c.findIndex((x, i) => i && i < ac && /\d/.test(x) && amounts(x, true).length === 1) : -1; if (j > 0) c.splice(j, 0, ...Array(ac - j).fill('')); } l.table = {k: 'table', rows: l.cells.map((c, i) => c.length === 1 && i ? [cell(c[0], 1, n)] : [...Array(n)].map((_, j) => cell(c[j] || '', !i || TOTAL.test(c[0]))))}; } }

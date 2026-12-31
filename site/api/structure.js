@@ -5,7 +5,7 @@
 import {createHash} from 'node:crypto';
 import {getCache} from '@vercel/functions';
 import {RULES} from '../lib/rules.js';
-import {FIRST, BACKUP} from '../lib/model.js';
+import {FIRST, BACKUP, EFFORT} from '../lib/model.js';
 
 const MAX_CHARS = 60000, HOUR = 36e5, PER_HOUR = 20, PER_DAY = {openai: 60, gemini: 18};
 const KINDS = ['summary', 'needs', 'scope', 'deliverables', 'timeline', 'fees', 'optional', 'payment', 'client', 'assumptions', 'exclusions', 'terms', 'next', 'other'];
@@ -45,7 +45,7 @@ const keys = {openai: () => env('OPENAI_API_KEY') || env('OpenAI'), gemini: () =
 const post = (url, headers, body, ms = 280000) => fetch(url, {method: 'POST', signal: AbortSignal.timeout(ms), headers: {'Content-Type': 'application/json', ...headers}, body: JSON.stringify(body)});
 const ask = {
   async openai(text, model, ms) {
-    const r = await post('https://api.openai.com/v1/responses', {Authorization: `Bearer ${keys.openai()}`}, {model, store: false, reasoning: {effort: 'low'}, max_output_tokens: 20000,
+    const r = await post('https://api.openai.com/v1/responses', {Authorization: `Bearer ${keys.openai()}`}, {model, store: false, reasoning: {effort: EFFORT}, max_output_tokens: 20000,
       instructions: RULES, input: [{role: 'user', content: text}], text: {format: {type: 'json_schema', name: 'proposal', strict: true, schema: SCHEMA}}}, ms), data = await r.json().catch(() => ({}));
     if (!r.ok) {
       const {code: c, type, param} = data && data.error || {}; console.error(model, r.status, c, type, param); // never OpenAI's message, the text or the key

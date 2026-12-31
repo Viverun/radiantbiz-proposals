@@ -29,6 +29,13 @@
       <ul id="diffList"></ul>
       <details><summary>Show the text you gave</summary><pre id="origin"></pre></details>
     </div>
+    <form id="ask" aria-labelledby="askHead" tabindex="-1" hidden>
+      <h2 id="askHead">Fill these in before the PDF is made</h2>
+      <p class="hint">Your text doesn't give them. Anything you leave empty is printed as "To be confirmed".</p>
+      <div id="askList" class="grid"></div>
+      <p id="askNote" role="alert"></p>
+      <div class="acts"><button type="button" class="plain" id="askSkip">Leave the rest open and download</button><button type="submit" class="main" id="askGo">Add and download</button></div>
+    </form>
     <p class="hint" id="sampleNote" hidden>The client, wording and prices in the samples are made up. <button type="button" class="link" id="new2">Clear it and paste your own</button></p>
     <h2 id="edLabel">Proposal text</h2>
     <p class="hint">Paste the content as you have it: notes, a chat, an email or a full document. The page fills in the client, the scope, the exclusions and the fees. The standard sections, the RadiantBiz page and the signature page are added to every proposal.</p>
@@ -58,7 +65,7 @@
       <label>Client address<input id="f-address" autocomplete="off"></label>
       <label>Consultant<input id="f-consultant" autocomplete="off"></label>
       <label>Consultant's role<input id="f-role" autocomplete="off"></label>
-      <label>Reference number<input id="f-ref" autocomplete="off" placeholder="ENG-YYYY-XXXX"></label>
+      <label>Reference number<input id="f-ref" autocomplete="off" placeholder="Made for you when you paste"></label>
       <label>Subject line on the cover (optional)<input id="f-title" autocomplete="off"></label>
       <label>Date<input id="f-date" type="date"></label>
       <label>Valid until<input id="f-valid" type="date"></label>
@@ -95,6 +102,7 @@
 <script src="tidy.js"></script>
 <script src="template.js"></script>
 <script src="runs.js"></script>
+<script src="fees.js"></script>
 <script src="sample.js"></script>
 <script src="app.js"></script>
 </body>

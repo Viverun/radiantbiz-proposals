@@ -30,6 +30,9 @@
     return {html: x.html, f: x.f, slots: false, sample: kind};
   }
   function mark(kind) { sample = kind || ''; $('sampleNote').hidden = !/full|short/.test(sample); document.querySelectorAll('[data-load]').forEach(b => b.setAttribute('aria-pressed', b.dataset.load === sample)); }
+  // A reference number in the standard form, for text that gives none. It has no counter behind it, so its last part is random and not a sequence
+  const makeRef = () => `ENG-${today().slice(0, 4)}-` + [...crypto.getRandomValues(new Uint8Array(4))].map(n => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n & 31]).join('');
+  const needRef = () => { if (!$('f-ref').value.trim()) $('f-ref').value = makeRef(); };
   const empty = () => { const c = fields(), iso = today(); return {html: '', f: {consultant: sample ? '' : c.consultant, role: sample ? '' : c.role, date: iso, valid: ''}, slots: false}; };
 
   const say = (text, undo, name = 'Undo') => { const n = $('notice'); n.replaceChildren(text + ' '); n.hidden = !text; if (undo) { const b = document.createElement('button'); b.type = 'button'; b.className = 'link'; b.textContent = name; b.onclick = undo; n.append(b); } };
@@ -39,7 +42,7 @@
     const out = [], all = blocks.map(b => b.runs ? P.text(b.runs) : b.k === 'table' ? b.rows.map(r => r.map(c => P.text(c.runs)).join(' ')).join('\n') : '').join('\n') + '\n' + (f.title || '');
     if (!blocks.length) return ['Paste the proposal text to fill sections 2 and 3. Everything else is already in place.'];
     const no = [['client', 'client name'], ['email', 'client email'], ['phone', 'client phone'], ['address', 'client address'], ['ref', 'reference number'], ['date', 'date']].filter(([k]) => !f[k]).map(x => x[1]);
-    if (no.length) out.push(`Not filled in yet: ${no.join(', ')}. The PDF marks ${no.length === 1 ? 'it' : 'them'} as missing.`);
+    if (no.length) out.push(`Not filled in yet: ${no.join(', ')}. You are asked for ${no.length === 1 ? 'it' : 'them'} before the download.`);
     if (f.date && f.valid && f.valid < f.date) out.push('The valid-until date is before the proposal date.');
     const re = /(?:until|valid (?:till|to|through))\s+(\w+\.? \d{1,2},? \d{4}|\d{1,2}(?:st|nd|rd|th)? \w+,? \d{4}|\d{1,2}[\/.]\d{1,2}[\/.]\d{4})/gi; let m; const seen = new Set();
     while ((m = re.exec(all))) { const d = P.parseDate(m[1]); if (d && f.valid && d !== f.valid && !seen.has(d)) { seen.add(d); out.push(`The text says "until ${m[1]}", but Valid until is ${window.PS_LAYOUT.LONG(f.valid)}.`); } }
@@ -55,18 +58,19 @@
   const gapText = ks => ks.map(k => K.GAP[k]).join(ks.length > 2 ? ', ' : ' or ').replace(/, ([^,]*)$/, ' or $1');
   function differences(f, blocks) { // an item leaves the list once it is put right in the text, or marked as checked
     const box = $('diff'); box.hidden = !origin || !blocks.length; if (box.hidden) return 0;
-    const now = Z.compare(origin.text, blocks, f, {ai: origin.ai, whole: origin.whole, today: origin.day, left: [...(origin.left || []), ...(origin.said || []), ...(origin.cut || []).map(c => c.text)]});
+    const now = Z.compare(origin.text, blocks, origin.text.includes(f.ref) ? f : {...f, ref: ''}, {ai: origin.ai, whole: origin.whole, today: origin.day, left: [...(origin.left || []), ...(origin.said || []), ...(origin.cut || []).map(c => c.text)]});
     if (!origin.open.length && !origin.seen) { origin.open = now.map(x => x.id); origin.seen = true; }
-    const open = now.filter(x => origin.open.includes(x.id)), notes = origin.notes || [], left = origin.hold || [], said = origin.said || [], own = (origin.cut || []).filter(c => !c.ok), gaps = (origin.gaps || []).filter(k => blocks.some(b => b.runs && P.text(b.runs).trim() === K.BLANK[k]));
-    const n = open.length + notes.length + left.length + own.length + (gaps.length && !origin.seenGaps ? 1 : 0), differs = now.filter(x => x.id !== 'voice').length, redo = () => { keep(); differences(f, blocks); };
+    const open = now.filter(x => origin.open.includes(x.id)), notes = origin.notes || [], left = origin.hold || [], said = origin.said || [], unsaid = origin.unsaid || [], own = (origin.cut || []).filter(c => !c.ok), gaps = (origin.gaps || []).filter(k => blocks.some(b => b.runs && P.text(b.runs).trim() === K.BLANK[k]));
+    const n = open.length + notes.length + left.length + own.length + unsaid.length, differs = now.filter(x => x.id !== 'voice').length, redo = () => { keep(); differences(f, blocks); };
     box.classList.toggle('ok', !n);
     $('diffHead').textContent = n ? `Check ${n === 1 ? 'this point' : `these ${n} points`} against the text you gave` : differs ? `Nothing left to check. The proposal still differs from the text you gave in ${differs === 1 ? 'one point' : `${differs} points`}, which you changed or checked yourself` : `Checked: every figure, date, name and contact detail in your text is in the proposal${(origin.left || []).length ? ', apart from what was left out' : ''}`;
     $('diffList').replaceChildren(
       ...open.map(x => li(x.text, 'Checked', () => { origin.open = origin.open.filter(i => i !== x.id); redo(); })),
       ...left.map((t, i) => li(`Left out, because it reads like a note to a colleague: "${t}"`, 'Checked', () => { origin.hold.splice(i, 1); redo(); })),
+      ...unsaid.map((t, i) => li(`Your text doesn't say how often "${t}" is paid. It is counted as one-time. Change the table if that is wrong.`, 'Checked', () => { origin.unsaid.splice(i, 1); redo(); })),
       ...notes.map((t, i) => li('Note from the AI: ' + t, 'Checked', () => { origin.notes.splice(i, 1); redo(); })),
       ...own.map(c => { const e = li(`Your text has its own wording for ${c.name}: "${c.text.length > 150 ? c.text.slice(0, 149).trimEnd() + '…' : c.text}" The standard wording is printed instead.`, 'Checked', () => { c.ok = true; redo(); }), b = document.createElement('button'); b.type = 'button'; b.className = 'link'; b.textContent = 'Print it too'; b.onclick = () => { c.ok = true; editor.insertAdjacentHTML('beforeend', (editor.textContent.includes(K.SUB.other) ? '' : `<h3>${K.SUB.other}</h3>`) + P.toHtml([{k: 'p', runs: [{t: c.text}]}])); later(0); }; e.append(b); return e; }),
-      ...(gaps.length ? [li(`Your text has no ${gapText(gaps)}. The proposal marks ${gaps.length === 1 ? 'this' : 'each'} as missing, so add ${gaps.length === 1 ? 'it' : 'them'} in the text below.`, origin.seenGaps ? '' : 'Checked', () => { origin.seenGaps = true; redo(); })] : []),
+      ...(gaps.length ? [li(`Your text has no ${gapText(gaps)}. You are asked for ${gaps.join() === 'A' ? 'it' : 'them'} before the download, or add ${gaps.join() === 'A' ? 'it' : 'them'} in the text below.`)] : []),
       ...(said.length ? [li(`Greetings and requests were left out: ${said.map(t => `"${t}"`).join(', ')}.`)] : []));
     $('origin').textContent = origin.text;
     return n;
@@ -75,8 +79,8 @@
     if (sample) { setFields({date: today()}); mark(''); }
     const now = fields(), keep = {consultant: now.consultant, role: now.role, date: now.date || today()};
     setFields({...keep, ...(opt.again ? now : {}), ...r.fields});
-    const x = K.arrange(r.blocks); r.count = x; editor.innerHTML = P.toHtml(x.blocks); editor.scrollTop = 0;
-    origin = {text, day: today(), ai: !!opt.ai, whole: opt.whole !== false, open: [], left: r.left || [], hold: [...(r.left || [])], said: r.said || [], notes: opt.ai ? r.notes : [], gaps: x.gaps, cut: x.cut.map(c => ({name: c.name, text: c.text}))};
+    needRef(); asked = null; $('ask').hidden = true; const x = K.arrange(r.blocks); r.count = x; editor.innerHTML = P.toHtml(x.blocks); editor.scrollTop = 0;
+    origin = {text, day: today(), ai: !!opt.ai, whole: opt.whole !== false, open: [], left: r.left || [], hold: [...(r.left || [])], said: r.said || [], notes: opt.ai ? r.notes : [], gaps: x.gaps, unsaid: x.unsaid, cut: x.cut.map(c => ({name: c.name, text: c.text}))};
   }
   const PLACED = 'into the scope, exclusions and fees of the standard agreement';
   const back = before => () => { load(before); say(''); later(0); };
@@ -118,9 +122,9 @@
 
   // ---- build and preview ----
   function later(ms = 500) { clearTimeout(timer); $('state').textContent = 'Updating'; timer = setTimeout(refresh, ms); }
-  async function make() {
+  async function make(final) {
     const f = fields(), blocks = P.fromEditor(editor);
-    return {f, blocks, pdf: await window.PS_LAYOUT.build({fields: f, blocks, photos, slots: $('o-slots').checked})};
+    return {f, blocks, pdf: await window.PS_LAYOUT.build({fields: f, blocks, photos, slots: $('o-slots').checked, final})};
   }
   function refresh() { clearTimeout(timer); timer = 0; return building = draw(); }
   async function draw() {
@@ -145,6 +149,29 @@
     return latest;
   }
 
+  // ---- what is still missing, asked for before the PDF is made ----
+  const ASK = [['client', 'Client name'], ['email', 'Client email'], ['phone', 'Client phone'], ['address', 'Client address'], ['ref', 'Reference number'], ['date', 'Proposal date']], PARTS = [['A', 'Scope of services, one on each line'], ['B', 'What is not included, one on each line'], ['C', 'Fees, one on each line, such as "Setup 4,500 USD one-time"'], ['D', 'Payment terms']];
+  const openParts = blocks => PARTS.filter(([k]) => blocks.some(b => K.blank(b) && P.text(b.runs).trim() === K.BLANK[k]));
+  let asked = null;
+  function ask(f, blocks) { // true while there is something to ask for
+    const list = [...ASK.filter(([k]) => !f[k]), ...openParts(blocks)], key = list.map(x => x[0]).join(); if (sample === 'blank' && !touched || !list.length || asked === key) return false;
+    $('askList').replaceChildren(...list.map(([k, name]) => { const l = document.createElement('label'), part = k.length === 1, e = document.createElement(part ? 'textarea' : 'input'); e.id = 'ask-' + k; e.autocomplete = 'off'; if (k === 'date') e.type = 'date'; if (part) l.className = 'wide'; l.append(name, e); return l; }));
+    $('askNote').textContent = ''; $('ask').hidden = false; show('write'); say(''); $('ask').scrollIntoView && $('ask').scrollIntoView({block: 'nearest'}); $('ask-' + list[0][0]).focus(); return true;
+  }
+  async function answer() {
+    const read = k => { const e = $('ask-' + k); return e ? e.value.trim() : ''; };
+    if (!read('client') && !$('f-client').value.trim() && !$('f-company').value.trim()) { $('askNote').textContent = 'Add the client name first. A proposal needs to say who it is for.'; $('ask-client').focus(); return; }
+    let any = false; for (const [k] of ASK) if (read(k)) { $('f-' + k).value = read(k); any = true; }
+    const lines = t => t.split('\n').map(x => x.replace(/^\s*[-•*]\s*/, '').trim()).filter(Boolean), li = t => lines(t).map(x => ({k: 'li', lvl: 0, runs: [{t: x}]})), p = t => lines(t).map(x => ({k: 'p', runs: [{t: x}]}));
+    const fees = t => { const bs = K.arrange(Z.sort('Fees\n' + t, today()).blocks).blocks.filter(b => b.k !== 'h2' && !K.blank(b)); return bs.length ? bs : p(t); };
+    const put = {A: li, B: li, C: fees, D: p}, given = PARTS.filter(([k]) => read(k));
+    if (given.length) { editor.innerHTML = P.toHtml(P.fromEditor(editor).flatMap(b => { const x = K.blank(b) && given.find(([k]) => P.text(b.runs).trim() === K.BLANK[k]); return x ? put[x[0]](read(x[0])) : [b]; })); any = true; if (origin) origin.text += '\n' + given.map(([k]) => read(k)).join('\n'); }
+    if (any) touched = true; $('ask').hidden = true; await refresh();
+    const f = fields(), left = [...ASK.filter(([k]) => !f[k]), ...openParts(P.fromEditor(editor))]; asked = left.map(x => x[0]).join(); // what stays open was seen and left open
+    await $('save').onclick();
+  }
+  $('ask').onsubmit = e => { e.preventDefault(); return answer(); }; $('askGo').onclick = e => { if (e) e.preventDefault(); return answer(); }; $('askSkip').onclick = () => answer();
+
   // ---- saving ----
   let saver; // undefined while unknown, null when this viewer can't save
   const hosted = () => !!(window.claude && window.claude.use);
@@ -153,11 +180,14 @@
     const b = $('save'); b.disabled = true;
     try {
       if (timer || !latest) await refresh(); else await building;
-      const r = latest;
+      let r = latest;
       if (origin && !origin.passed && differences(r.f, r.blocks)) {
         show('write'); say('Look at the points below before you send this proposal.'); const go = document.createElement('button'); go.type = 'button'; go.className = 'link'; go.textContent = 'Download anyway'; go.onclick = () => { origin.passed = true; $('save').onclick(); }; $('notice').append(go);
         $('diff').focus(); return;
       }
+      if (!r.blocks.length) { show('write'); say('Paste or type the content first.'); editor.focus(); return; }
+      if (ask(r.f, r.blocks)) return;
+      if (!(sample === 'blank' && !touched)) r = await make(true); // the preview marks what is missing, the PDF never shows a bracket
       const name = ['Proposal', r.f.client || r.f.company, r.f.ref].filter(Boolean).join(' - ').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 150) + '.pdf';
       if (hosted()) {
         if (saver === undefined) saver = await Promise.race([window.claude.use('downloads'), new Promise(ok => setTimeout(ok, 8000, null))]);
@@ -183,7 +213,7 @@
     const plain = d.getData('text/plain'), src = d.getData('text/html') ? Z.toText(blocks, {}) : plain;
     if (whole && agreed) { // the standard template itself, filled in
       const before = state(), text = d.getData('text/html') && blocks.length > 5 ? K.flat(blocks) : typed, r = K.read(text, today()); if (sample) mark('');
-      setFields({date: today(), ...r.fields}); editor.innerHTML = P.toHtml(r.blocks); editor.scrollTop = 0; origin = {text, whole: false, open: [], notes: [], gaps: r.gaps, cut: r.cut.map(c => ({name: c.name, text: c.text}))}; origin.html = editor.innerHTML;
+      setFields({date: today(), ...r.fields}); needRef(); editor.innerHTML = P.toHtml(r.blocks); editor.scrollTop = 0; origin = {text, whole: false, open: [], notes: [], gaps: r.gaps, unsaid: r.unsaid, cut: r.cut.map(c => ({name: c.name, text: c.text}))}; origin.html = editor.innerHTML;
       say('This is the standard template. Its fixed sections are already in place, so only the client details, the scope, the exclusions and the fees were taken from it.', back(before)); later(0); return;
     }
     if (whole && Z.isRough(blocks, !d.getData('text/html')) && src.trim().length > 60) { sortNow(src); return; }
@@ -192,8 +222,8 @@
       if (sample) { setFields({}); mark(''); }
       if (n) { const now = fields(), keep = x.fields.client ? {consultant: now.consultant, role: now.role} : now; setFields({...keep, ...x.fields}); say(`Filled in ${n} ${n === 1 ? 'detail' : 'details'} from the text. Check them below.`); }
       else say('Pasted. Fill in the client details below.');
-      editor.innerHTML = P.toHtml(blocks); editor.scrollTop = 0;
-      origin = {text: plain.trim() ? plain : src, whole: false, open: [], notes: [], gaps: a.gaps, cut: a.cut.map(c => ({name: c.name, text: c.text}))}; origin.html = editor.innerHTML;
+      needRef(); editor.innerHTML = P.toHtml(blocks); editor.scrollTop = 0;
+      origin = {text: plain.trim() ? plain : src, whole: false, open: [], notes: [], gaps: a.gaps, unsaid: a.unsaid, cut: a.cut.map(c => ({name: c.name, text: c.text}))}; origin.html = editor.innerHTML;
     } else if (blocks.length === 1 && blocks[0].k === 'p') document.execCommand('insertHTML', false, P.toHtml(blocks).replace(/^<p>|<\/p>$/g, ''));
     else if (cell()) document.execCommand('insertText', false, d.getData('text/plain').trim());
     else document.execCommand('insertHTML', false, P.toHtml(blocks));
@@ -220,7 +250,7 @@
     editor.scrollTop = 0; later(0);
   });
   function fresh() {
-    cleared = state(); store.del('ps-draft-3'); const shots = {...photos}; load(empty()); Object.keys(photos).forEach(k => setPhoto(k, null)); show('write');
+    cleared = state(); $('ask').hidden = true; asked = null; store.del('ps-draft-3'); const shots = {...photos}; load(empty()); Object.keys(photos).forEach(k => setPhoto(k, null)); show('write');
     say('Ready for a new proposal.', () => { load(cleared); Object.entries(shots).forEach(([k, v]) => setPhoto(k, v)); say(''); later(0); });
     editor.focus(); later(0);
   }

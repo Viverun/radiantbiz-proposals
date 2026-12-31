@@ -1,7 +1,7 @@
 // node make.js <out.pdf> [full|short|blank|file.txt|file.html] [json {fields, photos, slots, dump}] : what the page prints for this text
 const {JSDOM}=require('jsdom'),fs=require('fs');
 const w=new JSDOM('<div id=e></div>').window;global.window=w;global.DOMParser=w.DOMParser;global.PDFDocument=require(__dirname+'/../app/vendor/pdfkit.standalone.js');
-for(const f of ['fonts','brand','parse','tidy','ai','template','runs','fees','layout','sample'])require(__dirname+'/../app/'+f+'.js');
+for(const f of ['fonts','cover-art','brand','parse','tidy','ai','template','runs','fees','points','layout','sample'])require(__dirname+'/../app/'+f+'.js');
 const P=w.PS_PARSE,Z=w.PS_TIDY,K=w.PS_TEMPLATE,[,,out,src='full',o='{}']=process.argv,opt=JSON.parse(o);
 const D={date:'2026-12-31',valid:'2027-01-14',validText:'14 January 2027',stamp:'31122026'};
 (async()=>{let html,fields,cut=[],gaps=[];

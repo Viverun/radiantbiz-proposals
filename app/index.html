@@ -53,6 +53,12 @@
       <p class="hint" id="sortHint">Pasted notes are sorted at once. If you type here instead, press the button when you are done.</p>
     </div>
 
+    <div class="extra">
+      <h2>Extra points</h2>
+      <p class="hint" id="pointHint">Every proposal has 13 standard points. Add as many as you need after them: press the button, or paste a line such as "14. Insurance" with its text under it. Your words are printed as they stand, in the contents and before the signature page.</p>
+      <button type="button" class="plain" id="point">Add point 14</button>
+    </div>
+
     <details class="fixed"><summary>Standard sections in every proposal</summary><p class="hint">This wording is fixed. It is printed as it stands and never sent to the AI.</p><div id="fixed"></div></details>
 
     <h2>Details</h2>
@@ -98,12 +104,13 @@
 <script src="fonts.js"></script>
 <script src="brand.js"></script>
 <script src="parse.js"></script>
-<script src="layout.js"></script>
+<script src="cover-art.js"></script><script src="layout.js"></script>
 <script src="tidy.js"></script>
 <script src="ai.js"></script>
 <script src="template.js"></script>
 <script src="runs.js"></script>
 <script src="fees.js"></script>
+<script src="points.js"></script>
 <script src="sample.js"></script>
 <script src="app.js"></script>
 </body>

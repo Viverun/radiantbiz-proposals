@@ -132,6 +132,7 @@
     try {
       const r = await make(); if (me !== run) return latest;
       latest = r; r.open = differences(r.f, r.blocks);
+      $('point').textContent = `Add point ${K.FIRST + K.points(r.blocks).points.length}`;
       $('count').textContent = r.pdf.pages === 1 ? '1 page' : `${r.pdf.pages} pages`; $('tabcount').textContent = `(${r.pdf.pages})`;
       $('checks').replaceChildren(...checks(r.f, r.blocks, r.pdf.missing).map(t => { const li = document.createElement('li'); li.textContent = t; return li; }));
       const doc = await pdfjsLib.getDocument({data: new Uint8Array(await r.pdf.blob.arrayBuffer()), isEvalSupported: false}).promise;
@@ -216,6 +217,13 @@
       setFields({date: today(), ...r.fields}); needRef(); editor.innerHTML = P.toHtml(r.blocks); editor.scrollTop = 0; origin = {text, whole: false, open: [], notes: [], gaps: r.gaps, unsaid: r.unsaid, cut: r.cut.map(c => ({name: c.name, text: c.text}))}; origin.html = editor.innerHTML;
       say('This is the standard template. Its fixed sections are already in place, so only the client details, the scope, the exclusions and the fees were taken from it.', back(before)); later(0); return;
     }
+    const more = K.take(typed).points, held = K.points(blocks); // extra points in the pasted text; Word can hold their numbers apart from the text
+    if (whole && more.length > held.points.length) { sortNow(typed); return; }
+    if (!whole && !cell() && more.length) { // pasted into a proposal: the points go to the end, the rest to the cursor
+      const at = K.FIRST + K.points(P.fromEditor(editor)).points.length, same = held.points.length === more.length, rest = same ? held.rest : P.fromClipboard('', K.take(typed).rest);
+      if (rest.some(b => b.k === 'table' || b.runs && P.text(b.runs).trim())) document.execCommand('insertHTML', false, P.toHtml(rest));
+      editor.insertAdjacentHTML('beforeend', P.toHtml(K.write(same ? held.points : more, at - K.FIRST))); touched = true; say(more.length === 1 ? `Added as point ${at}, after the standard points.` : `Added as points ${at} to ${at + more.length - 1}, after the standard points.`); later(50); return;
+    }
     if (whole && Z.isRough(blocks, !d.getData('text/html')) && src.trim().length > 60) { sortNow(src); return; }
     if (whole) {
       const up = K.lift(blocks), x = P.extract(up.blocks), a = K.arrange(Z.polish(x.blocks)); Object.assign(x.fields, up.fields); if (!K.subject(x.fields)) delete x.fields.title; const n = Object.keys(x.fields).length; blocks = a.blocks;
@@ -255,6 +263,14 @@
     editor.focus(); later(0);
   }
   $('new').onclick = $('new2').onclick = fresh;
+
+  // ---- extra points after the 13 standard ones ----
+  $('point').onclick = () => {
+    if (!editor.textContent.trim()) { say('Paste the proposal text first. Then add the extra point.'); editor.focus(); return; }
+    const n = K.FIRST + K.points(P.fromEditor(editor)).points.length; editor.insertAdjacentHTML('beforeend', P.toHtml(K.write([{head: '[Heading of the point]', blocks: [{k: 'p', runs: [{t: '[Text of the point]'}]}]}], n - K.FIRST)));
+    const h = [...editor.querySelectorAll('h2')].at(-1), s = getSelection(), r = document.createRange(), t = h.firstChild; editor.focus(); r.setStart(t, `${n}. `.length); r.setEnd(t, t.length); s.removeAllRanges(); s.addRange(r); h.scrollIntoView && h.scrollIntoView({block: 'center'});
+    touched = true; say(`Point ${n} is added at the end of the text. Type its heading, then its text under it.`); later();
+  };
 
   // ---- photos ----
   function setPhoto(slot, url) {

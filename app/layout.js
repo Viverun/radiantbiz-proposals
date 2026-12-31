@@ -159,12 +159,11 @@ window.PS_LAYOUT = (() => {
       const y0 = 84, y1 = 556, h = y1 - y0;
       doc.save().rect(0, y0, W, h).clip(); doc.rect(0, y0, W, h).fill(C.deep);
       if (photos.cover) { photo(photos.cover, 0, y0, W, 262); waves(0, W, y0 + 262, 15, 9, 3, ['#2d9f95'], .9); doc.rect(0, y0 + 262, W, h).fill(C.deep); waves(0, W, y0 + 262, 11, 11, 3, ['#2d9f95', '#5f8fc4'], .8); }
-      else { doc.rect(0, y0 + 1, W, h).clip(); rosette(432, y0 + 176, [[405, 62, 20, 9, '#1f6f78'], [292, 56, 16, 10, '#24588c'], [196, 44, 14, 10, '#1f7f79'], [122, 32, 12, 10, '#3d7fae'], [76, 18, 12, 9, '#6cc7bc']], .72); doc.circle(432, y0 + 176, 47).fill(C.deep); letters(396, y0 + 153, 45, '#6cc7bc', '#ffffff'); }
+      else doc.image(window.PS_COVER, 0, y0, {width: W, height: h});
       doc.restore(); doc.rect(0, y1, W, 4).fill(C.teal);
-      const base = y1 - (subject ? 100 : 76);
+      const base = photos.cover ? y1 - (subject ? 100 : 76) : y0 + 104;
       say('ENGAGEMENT', L, base - 46, 'sBold', 44, C.white, {track: .6}); say('AGREEMENT', L, base, 'sBold', 44, C.white, {track: .6});
-      say('FOR DIFC CORPORATE SERVICES', L + 1, base + 27, 'sBold', 14.6, '#8fd3ca', {track: 1.35});
-      if (subject) { let z = 14, ls; do { ls = wrap([{t: subject}], 430, z, 'sIt'); z -= .5; } while (ls.length > 2 && z > 9); ls.forEach((l, i) => drawLine(l, L + 1, base + 54 + i * 17, z + .5, '#dbe6f2')); }
+      if (subject) { let z = 14, ls; do { ls = wrap([{t: subject}], 430, z, 'sIt'); z -= .5; } while (ls.length > 2 && z > 9); ls.forEach((l, i) => drawLine(l, L + 1, base + (photos.cover ? 54 : 42) + i * 17, z + .5, '#dbe6f2')); }
       // who it is for, who made it, and when
       const y = y1 + 40, who = [f.client, f.company].filter(Boolean), lw = 280;
       say('Prepared for', L, y, 'sReg', 10.4, C.teal);
@@ -333,13 +332,20 @@ window.PS_LAYOUT = (() => {
     function clause(s) {
       const from = atoms.length, hl = wrap([{t: s.head}], SX - L - TAB - 22, 12.6, 'sBold'), hh = Math.max(TAB, hl.length * 15.6) + 4;
       const head = y => { doc.addNamedDestination('s' + s.n, 'XYZ', null, y - 14, null); doc.rect(L, y - 1, FULL, .7).fill(C.soft); doc.rect(L, y - 1, TAB, TAB).fill(C.title); say(s.n + '.', L + TAB / 2 + .6, y + 16.2, 'sBold', 13, C.white, {center: true}); hl.forEach((l, i) => drawLine(l, L + TAB + 10, y + 15.8 + i * 15.6, 12.6, C.title)); doc.outline.addItem(s.n + '. ' + s.head); };
-      let first = true; const text = (runs, o = {}) => { const ls = wrap(runs, SW, o.size || LS); ls.forEach((l, i) => { const top = first, lead = o.lead || LL; first = false; add({...(top ? {k: 'h2', label: s.head, num: s.n, dest: 's' + s.n} : {}), gap: top ? 20 : i ? 0 : 7, h: lead + (top ? 5 : 0), keepNext: i === 0 && ls.length > 1 || i === ls.length - 2, draw: y => { if (top) head(y); drawLine(l, SX, y + (top ? 5 : 0) + (o.size || LS) * .98, o.size || LS, o.color || C.ink); }}); }); };
+      let first = true; const text = (runs, o = {}) => { const x = SX + (o.in || 0), ls = wrap(runs, R - x, o.size || LS); ls.forEach((l, i) => { const top = first, lead = o.lead || LL; first = false; add({...(top ? {k: 'h2', label: s.head, num: s.n, dest: 's' + s.n} : {}), gap: top ? 20 : i ? 0 : o.gap || 7, h: lead + (top ? 5 : 0), keepNext: i === 0 && ls.length > 1 || i === ls.length - 2, draw: y => { if (top) head(y); if (!i && o.mark) o.mark(y + (top ? 5 : 0) + (o.size || LS) * .98); drawLine(l, x, y + (top ? 5 : 0) + (o.size || LS) * .98, o.size || LS, o.color || C.ink); }}); }); };
+      let count = 0; const only = () => { if (first) { first = false; add({k: 'h2', label: s.head, num: s.n, dest: 's' + s.n, gap: 20, h: hh, keepNext: true, draw: head}); } };
+      if (s.body.length === 0) only();
       for (const b of s.body) {
-        if (typeof b === 'string') text([{t: b}]); else if (b.b) text([{t: b.b, b: true}, {t: b.t}]);
+        if (b.k !== 'li') count = 0;
+        if (b.k === 'table') { only(); tableAtoms(b, 10); } // an extra point holds what the team put there
+        else if (b.k === 'li') { const lvl = Math.min(3, b.lvl || 0), x = 14 + lvl * 14, num = b.ord ? ++count : 0; text(b.runs, {in: x, gap: 4, mark: y => num ? say(num + '.', SX + x - 4, y, 'sBold', LS, C.teal, {right: true}) : doc.circle(SX + x - 8, y - 3.2, 1.8).fill(C.teal)}); }
+        else if (b.k) { const t = plain(b); if (t) text(final && /^\[[^\]]*\]$/.test(t) ? [{t: 'To be confirmed', i: true}] : b.k === 'h3' ? [{t, b: true}] : b.runs); }
+        else if (typeof b === 'string') text([{t: b}]); else if (b.b) text([{t: b.b, b: true}, {t: b.t}]);
         else if (b.lists) { atoms[atoms.length - 1].keepNext = true; kyc(b.lists); } else textAtomsNote(b.note);
       }
       const own = atoms.slice(from), all = own.reduce((a, x) => a + x.gap + x.h, 0); let sum = 0;
       for (const a of own) { if (a === own[own.length - 1]) break; sum += a.h + a.gap; if (all < 150 || sum < hh + 6) a.keepNext = true; }
+      if (all - 20 < hh) own[own.length - 1].after = hh - all + 20; // a heading of several lines beside a short text
     }
     const textAtomsNote = t => { wrap([{t, i: true}], FULL, 9.8).forEach((l, i, ls) => add({gap: i ? 0 : 11, h: 13, keepNext: i < ls.length - 1, draw: y => drawLine(l, L, y + 9.6, 9.8, C.note)})); };
     // two tick lists side by side, row by row, so they can run over a page
@@ -355,7 +361,7 @@ window.PS_LAYOUT = (() => {
     }
     // acceptance: the wording and both signature columns always stand together
     function acceptance() {
-      const E = K.END, ls = wrap([{t: E.text}], FULL, S), cw = (FULL - 18) / 2, name = f.company || f.client, h = 156;
+      const E = K.END, ls = wrap([{t: part.X.length ? E.text.replace('Sections 4 through 13', 'Sections 4 through ' + (K.FIRST - 1 + part.X.length)) : E.text}], FULL, S), cw = (FULL - 18) / 2, name = f.company || f.client, h = 156;
       add({k: 'h2', label: E.head, dest: 'send', gap: 26, h: 30, after: 6, keepNext: true, draw: y => { doc.addNamedDestination('send', 'XYZ', null, y - 14, null); doc.save().rect(L, y, FULL, 28).clip(); doc.rect(L, y, FULL, 28).fill(C.deep); doc.rect(L, y + 1, FULL, 26).clip(); waves(L + 150, R, y + 14, 11, 12, 5, ['#1f7f79', '#2a5c93'], .85); doc.restore(); say(E.head, L + 12, y + 19.4, 'sBold', 15, C.white); doc.outline.addItem(E.head); }});
       textAtoms(ls, {gap: 0, keep: true}); atoms[atoms.length - 1].after = 12;
       add({h, group: ++ids, groupH: h, draw: y => [0, 1].forEach(i => {
@@ -389,7 +395,7 @@ window.PS_LAYOUT = (() => {
         run.forEach((a, n) => { if (n < run.length - 1 && (run.length <= 6 || a.item === names[0] || a.item === names[names.length - 2])) a.keepNext = true; });
         i = j;
       }
-      K.STD.forEach(clause); acceptance();
+      K.STD.forEach(clause); part.X.map(s => final && /^\[.*\]$/.test(s.head) ? {...s, head: 'Additional Terms'} : s).forEach(clause); acceptance();
     }
 
     // ---- where everything goes: worked out first, drawn after ----
@@ -427,7 +433,7 @@ window.PS_LAYOUT = (() => {
     y += 24;
 
     // contents, then the sections
-    const rows = Math.ceil((K.STD.length + 4) / 2), tocY = y, tocH = 34 + rows * 17.4 + 8;
+    const rows = Math.ceil((K.STD.length + 4 + part.X.length) / 2), tocY = y, tocH = 34 + rows * 17.4 + 8;
     const fit = k => { compose(k); return {...plan(y + tocH), k}; };
     // Tighten the spacing a little when that avoids a nearly empty last page or a big hole in the middle
     const flaws = p => (p.pages > 1 && p.lastY - TOP < (BOT - TOP) * .3 ? 300 : 0) + p.gaps.reduce((a, g) => a + Math.max(0, g - 120), 0) + (1 - p.k) * 700;

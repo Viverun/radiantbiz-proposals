@@ -27,7 +27,10 @@
     }
     // a section that only repeats others: deliverables that are the scope again, needs that are the summary again
     const drop = (kind, others) => { const i = out.findIndex(y => y.kind === kind); if (i < 0) return; const has = new Set(stems(words(out.filter((y, j) => j !== i && (!others || others.includes(y.kind)))))), w = stems(words(out[i])); if (w.every(q => has.has(q))) out.splice(i, 1); };
-    if (!/deliver|\bhand ?over\b|you (will )?(get|receive)/i.test(src)) drop('deliverables'); drop('needs', ['summary']);
+    drop('needs', ['summary']);
+    // a deliverable goes only when one line of the scope says it too, figures included. "A shortlist of 5" is not said by "a shortlist in 5 weeks"
+    if (!/deliver|\bhand ?over\b|you (will )?(get|receive)/i.test(src)) { const lines = words(out.filter(y => y.kind === 'scope')).split('\n').map(l => new Set(stems(l))), said = t => { const w = stems(t); return lines.some(l => inside(t, l) >= .6 && w.filter(x => /^\d/.test(x)).every(x => l.has(x))); };
+      const i = out.findIndex(y => y.kind === 'deliverables'); if (i >= 0 && words(out[i]).split('\n').filter(s).every(said)) out.splice(i, 1); }
     // the requirements that the overview already tells in full: a line goes when nearly all of its words, and every figure and name in it, stand there
     { const sum = words(out.filter(y => y.kind === 'summary')), has = new Set(stems(sum)), low = sum.toLowerCase(), told = t => { t = s(t); const w = stems(t); return w.length > 2 && inside(t, has) >= .8 && (t.match(/\d[\d,.]*|(?<=\s)[A-Z][\w-]+/g) || []).every(x => low.includes(x.toLowerCase())); };
       if (sum) for (const y of out) if (y.kind === 'needs') y.blocks = y.blocks.map(b => b.type === 'list' && Array.isArray(b.items) ? {...b, items: b.items.filter(x => !told(x))} : b.type === 'paragraph' ? {...b, text: s(b.text).split(/(?<=[.!?])\s+/).filter(x => !told(x)).join(' ')} : b).filter(b => b.type === 'list' ? b.items.length : b.type !== 'paragraph' || s(b.text)); }

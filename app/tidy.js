@@ -521,7 +521,9 @@ window.PS_TIDY = (() => {
     // whole lines
     const has = new Set(content(out)), from = new Set([...content(given), ...KINDS.flatMap(k => content(k[1])), ...content('proposal step time item amount notes frequency cost component')]);
     const pieces = !whole ? [] : src.split('\n').flatMap(l => sentences(l.trim())).map(s => s.trim()).filter(s => s && !CHATTER.test(s) && !headKind(s) && !onlyContact(s));
-    for (const s of pieces) { const w = content(s); if (w.length >= 2 && w.filter(x => has.has(x)).length / w.length < .5) put(miss, '-s' + s, `This part may be missing: ${q(cut(s))}`); }
+    for (const s of pieces) { const w = content(s); if (w.length < 2) continue; const gone = w => w.filter(x => has.has(x)).length / w.length < .5;
+      // half of a sentence can be lost while the other half stays: "open a bank account in Dubai and bring in an investor"
+      if (gone(w)) put(miss, '-s' + s, `This part may be missing: ${q(cut(s))}`); else if (ai) { const xs = s.split(/,\s+|\s+and\s+/i); if (xs.length > 1) for (const x of xs) { const v = content(x); if (v.length >= 3 && gone(v)) put(miss, '-s' + x, `This part may be missing: ${q(cut(x))}`); } } }
     if (ai) for (const s of lines.flatMap(sentences)) { const w = content(s); if (w.length >= 3 && w.filter(x => from.has(x)).length / w.length < .5) put(add, '+s' + s, `This line may not be in your text: ${q(cut(s))}`); }
     // notes about the client that would reach the client as they stand
     if (whole) {

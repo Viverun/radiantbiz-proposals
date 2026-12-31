@@ -9,14 +9,15 @@
   const END = t => /^\W*(?:acceptance|signatures?)\W*$/i.test(t) || norm(t).startsWith(norm(K.END.text).slice(0, 60)), cap = t => t.replace(/^[a-z]/, c => c.toUpperCase());
   const head = t => t.replace(/\*\*|__/g, '').replace(/[\s:.–—-]+$/, '').trim(), title = t => !/[.!?;,]$/.test(t) && t.split(/\s+/).length < 11 && t.length < 90;
   // "Insurance: The Client keeps…", "Insurance. The Client keeps…", "Insurance" or a whole sentence -> heading and first words
-  function cut(t) {
-    t = t.trim(); const m = /^([^:.!?]{2,70}):\s+(\S.*)$/s.exec(t) || /^([^:.!?,]{2,48})(?:\.|\s[–—-])\s+(?=[A-Z])(\S.*)$/s.exec(t); if (m && m[1].split(/\s+/).length < 9) return [cap(head(m[1])), m[2]];
+  function cut(t, whole) { // whole: the line is a heading in the source, so a colon in it splits nothing
+    t = t.trim(); if (whole) return [cap(head(t)), '']; const m = /^([^:.!?]{2,70}):\s+(\S.*)$/s.exec(t) || /^([^:.!?,]{2,48})(?:\.|\s[–—-])\s+(?=[A-Z])(\S.*)$/s.exec(t); if (m && m[1].split(/\s+/).length < 9) return [cap(head(m[1])), m[2]];
     return title(t) ? [cap(head(t)), ''] : ['Additional Terms', t];
   }
   const ends = t => { const m = /^\W*([A-Za-z][A-Za-z &'’]{2,34}?)\s*:/.exec(t), h = Z.headKind(t) || m && Z.headKind(m[1]); return !!h || DETAIL.test(t) || END(t); };
   // items: {t, h (a heading in the source), at}. -> [{from, to, head, rest}]
   function find(items, template) {
     const found = [], nums = items.map(x => { const m = x.t && NUM.exec(x.t); return m ? {n: +m[1], t: m[2]} : null; }), four = template ? items.findIndex(x => x.t && nums[items.indexOf(x)] && std(nums[items.indexOf(x)].t) && /^aml/i.test(nums[items.indexOf(x)].t)) : -1;
+    const body = j => { while (j < items.length && items[j].t !== undefined && !items[j].t && !items[j].stop) j++; return j < items.length && !nums[j] && !(items[j].t && WORD.test(items[j].t)); }; // text of its own under the heading
     let last = null; // the last numbered line that is no extra point
     for (let i = 0; i < items.length; i++) {
       const q = nums[i], w = items[i].t && WORD.exec(items[i].t); if (!q && !w) continue;
@@ -25,7 +26,7 @@
         const list = last && last.n === q.n - 1 && !std(last.t), extra = !std(q.t) && /[a-z]{2}/i.test(q.t) && (q.n >= FIRST && !list || four >= 0 && i > four && title(cut(q.t)[0]));
         if (!extra || /^\d|^(days?|weeks?|months?|years?|usd|aed|%)\b/i.test(q.t)) { last = q; continue; }
       }
-      found.push({from: i, cut: cut(w ? w[1] : q.t)});
+      found.push({from: i, cut: cut(w ? w[1] : q.t, title(w ? w[1] : q.t) && (items[i].stop || body(i + 1)))});
     }
     // in the pasted template, a heading without a number between point 13 and the acceptance
     if (template) {
@@ -42,8 +43,40 @@
   function take(src) { // -> {rest, points: [{head, blocks}]}
     if (memo.has(src)) return memo.get(src); let text = src.replace(/\r\n?/g, '\n'); const template = K.holds(text) > 3;
     if (template) text = K.apart(text).split('\n').map(l => { const m = NUM.exec(l), s = m && std(m[2]); return s ? `${s[0]}. ${s[1]}` : l; }).join('\n'); // a point put in between moves the numbers of the ones after it
+    const full = template && agreement(src); if (full) { const o = {rest: plain(full), points: full.points}; memo.set(src, o); return o; }
     const lines = text.split('\n'), found = find(lines.map(t => ({t: t.trim()})), template), points = found.map(f => ({head: f.cut[0], blocks: P.fromClipboard('', apartLines([f.cut[1], ...lines.slice(f.from + 1, f.to)])).filter(b => b.k !== 'break').map(b => /^h|title/.test(b.k) ? {k: 'h3', runs: b.runs} : b)}));
     const o = {rest: found.length ? lines.filter((_, i) => !found.some(f => i >= f.from && i < f.to)).join('\n') : src, points}; if (memo.size > 40) memo.clear(); memo.set(src, o); return o;
+  }
+  // ---- a full agreement with its own numbers, such as 16 points where 9 to 16 are the standard ones ----
+  // Its overview, scope, timeline, exclusions and fees go to sections 2 and 3, the standard ones are in place, and every other point is an extra one
+  const STAR = l => l.replace(/^(\s*)\*{1,2}([^*]+)\*{1,2}(?=\s|$)/, '$1$2').replace(/\*{1,2}([^*\n]+)\*{1,2}/g, '$1');
+  const own = new Map(), headless = t => t.replace(/^\W*engagement agreement\W*$/gim, '').replace(/\b(prepared for) \((client)\)/i, 'Client name').replace(/^\W*prepared by \(consultant\)\s*:.*radiantbiz.*(?:\n(?!\s*\n).*)*$/im, '').replace(/^\W*classification\s*:.*$/im, '').replace(/^(\W*subject\s*:\s*)engagement agreement\s*[-–—:]\s*/im, '$1'); // the title lines of the agreement itself
+  function agreement(src) { // -> null, or {top, A, B, C, cut, points}
+    if (own.has(src)) return own.get(src); let o = null; const t = src.replace(/\r\n?/g, '\n');
+    if (K.holds(t) > 3 && !/a\)\s*Scope (?:&|and) Deliverables/i.test(t)) {
+      const secs = [{n: 0, head: '', lines: []}]; for (const l of t.split('\n').map(STAR)) { const m = NUM.exec(l.trim()), last = secs.at(-1).n; if (m && +m[1] === last + 1 && title(m[2].trim()) && !/^\s*[-•]/.test(l)) secs.push({n: +m[1], head: head(m[2]), lines: []}); else if (secs.length > 1 && END(l.trim())) { secs.push({n: 99, head: 'Acceptance', lines: []}); break; } else secs.at(-1).lines.push(l); }
+      if (secs.length > 6) {
+        o = {top: headless(secs[0].lines.join('\n')), A: [], B: [], C: [], cut: [], points: []}; const to = (list, name, body) => list.push(...(name ? [{k: 'h3', runs: [{t: name}]}] : []), ...body);
+        for (const s of secs.slice(1)) {
+          if (s.n === 99) continue; const h = s.head, body = P.fromClipboard('', apartLines(s.lines)).filter(b => b.k !== 'break').map(b => /^h|title/.test(b.k) || b.k === 'p' && /^[A-Z]\.\s\S/.test(T(b)) && title(T(b)) ? {k: 'h3', runs: b.runs} : b), d = std(h); if (!body.length) continue;
+          if (d && !['1', '2', '3'].includes(d[0])) { const full = norm(K.words(K.STD.find(x => x.n === d[0]))), left = join(s.lines).filter(x => !full.includes(norm(x))); if (left.length) o.cut.push({name: K.NAME(d[0]), text: left.join(' ')}); continue; }
+          const kind = Z.headKind(h);
+          if (/exclu|not included|out of scope/i.test(h) || kind === 'exclusions') to(o.B, '', body); else if (/\b(fees?|pricing|prices|costs?|payments?|commercial proposal)\b/i.test(h) || /^(fees|payment|optional)$/.test(kind)) to(o.C, o.C.length ? cap(h) : '', body);
+          else if (/^(executive )?summary$|^overview$|^introduction$/i.test(h) || kind === 'summary') to(o.A, K.SUB.summary, body); else if (/^scope\b|\bscope of\b/i.test(h) || kind === 'scope') to(o.A, K.SUB.scope, body.map(b => b.k === 'h3' ? {k: 'p', runs: [{t: T(b), b: true}]} : b)); else if (/\btimeline\b/i.test(h) || kind === 'timeline') to(o.A, K.SUB.timeline, body);
+          else o.points.push({head: cap(h), blocks: body});
+        }
+        if (!o.A.length && !o.C.length) o = null;
+      }
+    }
+    if (own.size > 40) own.clear(); own.set(src, o); return o;
+  }
+  const join = lines => lines.join('\n').split(/\n\s*\n|\n(?=\s*[-•] )/).map(x => x.replace(/^\s*[-•]\s*/, '').replace(/\s*\n\s*/g, ' ').trim()).filter(x => /[a-z]{3}/i.test(x));
+  const plain = o => `${o.top}\nScope\n${K.flat(o.A)}\nNot included\n${K.flat(o.B)}\nFees\n${K.flat(o.C)}`;
+  function readOwn(o, today) {
+    const top = o.top, sj = /^\W*subject\s*:\s*([\s\S]*?)(?=\n\s*\n|\n\W*[A-Z][\w ]{2,20}:|$(?![\s\S]))/im.exec(top), r = old.read(top.replace(sj ? sj[0] : '\u0000', ''), today), h2 = t => ({k: 'h2', runs: [{t}]}), no = t => [{k: 'p', runs: [{t}]}];
+    const f = {...r.fields}; if (sj) { const t = sj[1].replace(/\s+/g, ' ').trim(); if (t && !K.subject({title: t})) delete f.title; else if (t) f.title = t; }
+    const x = K.arrange([h2(K.EDIT.A), ...(o.A.length ? o.A : no(K.BLANK.A)), h2(K.EDIT.B), ...(o.B.length ? o.B : no(K.BLANK.B)), h2(K.EDIT.C), ...(o.C.length ? o.C : [...no(K.BLANK.C), ...no(K.BLANK.D)]), ...write(o.points)]);
+    return {blocks: x.blocks, fields: f, unsaid: x.unsaid, cut: o.cut, gaps: [...(o.A.length ? '' : 'A'), ...(o.B.length ? '' : 'B'), ...(o.C.length ? '' : 'CD')]};
   }
   // ---- blocks, as the editor or a Word paste holds them ----
   function gather(blocks) {
@@ -62,7 +95,7 @@
   K.arrangeCut = h => old.arrange([{k: 'h2', runs: [{t: h}]}, {k: 'p', runs: [{t: 'x9'}]}]).cut.length > 0; // a heading that one of the standard points covers
 
   K.arrange = blocks => { const a = gather(blocks), b = terms(a.rest), r = old.arrange(b.rest); return {...r, blocks: [...r.blocks, ...write([...b.points, ...a.points])]}; };
-  K.read = (t, today) => { const {rest, points} = take(t), r = old.read(rest, today); return {...r, blocks: [...r.blocks, ...write(points)]}; };
+  K.read = (t, today) => { const o = agreement(t); if (o) return readOwn(o, today); const {rest, points} = take(t), r = old.read(rest, today); return {...r, blocks: [...r.blocks, ...write(points)]}; };
   K.parts = blocks => { const {rest, points} = gather(blocks); return {...old.parts(rest), X: points.map((p, i) => ({n: String(FIRST + i), head: p.head, body: p.blocks}))}; };
   K.forAi = t => old.forAi(take(t).rest);
   Z.sort = (src, today) => { const {rest, points} = take(src); if (!points.length) return old.sort(src, today); const r = old.sort(rest, today); return {...r, blocks: [...r.blocks, ...write(points)]}; };
@@ -70,8 +103,8 @@
   Z.toText = (blocks, f) => { const {rest, points} = gather(blocks); return [old.toText(rest, f), ...points.map((p, i) => `\n${FIRST + i}. ${p.head}\n${text(p)}`)].join('\n'); };
   // the points are compared as a whole: each must stand in the proposal as the text gives it
   Z.compare = (src, blocks, f, o) => {
-    const a = take(src), b = gather(blocks), all = b.points.map(p => norm(p.head + ' ' + text(p))), own = b.points.filter(p => !a.points.some(q => norm(q.head) === norm(p.head)) && norm(src).includes(norm(p.head)));
-    const r = old.compare(a.rest, own.length ? [...b.rest, ...own.flatMap(p => [{k: 'h2', runs: [{t: p.head}]}, ...p.blocks])] : b.rest, f, o);
+    const a = take(src), b = gather(blocks), all = b.points.map(p => norm(p.head + ' ' + text(p))), mine = b.points.filter(p => !a.points.some(q => norm(q.head) === norm(p.head)) && norm(src).includes(norm(p.head)));
+    const r = old.compare(a.rest, mine.length ? [...b.rest, ...mine.flatMap(p => [{k: 'h2', runs: [{t: p.head}]}, ...p.blocks])] : b.rest, f, o);
     for (const p of a.points) if (!all.some(x => x === norm(p.head + ' ' + text(p)))) r.push({id: 'point' + norm(p.head), text: `The extra point "${p.head}" is not in the proposal as your text gives it.`});
     return r;
   };

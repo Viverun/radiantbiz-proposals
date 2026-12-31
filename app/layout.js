@@ -4,19 +4,40 @@ window.PS_LAYOUT = (() => {
   const C = {title: '#17365d', head: '#1f497d', rule: '#4f81bd', soft: '#b8cce4', ink: '#111111', note: '#3f4a57', tint: '#e4ecf5', group: '#eaf4f2', grid: '#8ea2ba', teal: '#177e76', white: '#ffffff', deep: '#0f2a45', sub: '#1d3557', sub3: '#2b4c7e', gap: '#8a5200', gapbg: '#fdf4df', gapline: '#d9a441', line: '#d5deea'};
   const P = window.PS_PARSE, B = window.PS_BRAND, NAME = 'Engagement Agreement for DIFC Corporate Services', plain = b => P.text(b.runs).trim();
 
-  // Company profile: wording from radiantbizdifc.com (About us and Services pages, read 29 December 2026)
+  // About RadiantBiz: wording from radiantbizdifc.com (Home, About us and Leadership pages, read 1 January 2027)
   const PROFILE = {
     lead: 'RadiantBiz DIFC is the Dubai International Financial Centre arm of the RadiantBiz Group. It is a DIFC-licensed and DFSA-registered corporate service provider.',
-    body: ['We advise entrepreneurs, family offices, investment companies, foundations and regulated financial firms that are entering the UAE through DIFC.',
-      'Our licensed activities cover corporate services, compliance and risk management, management consultancy, executive search and employment services. That range lets us take a client from structuring through hiring and ongoing compliance, without passing them between separate vendors.'],
+    left: ['We advise entrepreneurs, family offices, investment companies, foundations and regulated financial firms that are entering the UAE through DIFC.',
+      'Our range lets us take a client from structuring through hiring and ongoing compliance, without passing them between separate vendors.'],
+    right: ['RadiantBiz started from a 100 sq ft office in Dubai and grew by doing what most setup firms avoided. Alongside each license, it took responsibility for the corporate bank account. Clients came for company formation and stayed because their accounts were opened, and their compliance was handled.'],
+    stats: [['10,000+', 'sq ft of office space'], ['150+', 'Group professionals'], ['4', 'Countries with offices'], ['164+', 'Countries served']],
     quote: '“Strong businesses are built on more than ambition. They need the right structure, trusted banking relationships and a foundation that supports long-term growth.”',
     by: 'Rizwan Ansari', role: 'Founder & Chairman, RadiantBiz Group',
-    services: [['Corporate service provider', 'DIFC entity formation, corporate administration and statutory compliance.'],
-      ['Management consulting', 'Advice on market entry, financial infrastructure and cross-border growth.'],
-      ['Compliance and risk', 'Governance, AML and regulatory frameworks that protect your licence.'],
-      ['Executive search', 'Leadership recruitment aligned with DIFC and DFSA requirements.'],
-      ['Employment', 'Specialist recruitment and onboarding for businesses in DIFC.'],
-      ['Where the Group works', 'Dubai, with branches in London, Saudi Arabia and India.']]
+    bio: 'Over 21 years of professional experience, including senior roles at Standard Chartered, Barclays, Dubai Islamic Bank, ADCB, Mashreq Bank and National Bank of Abu Dhabi.',
+    services: [['Corporate service provider', 'DIFC entity formation, corporate administration and statutory compliance.', 'Entity formation, ROC filings, banking and operational setup'],
+      ['Management consulting', 'Strategic advisory for market entry, financial infrastructure and cross-border growth.', 'Regulatory business plans, banking advisory, operational restructuring'],
+      ['Compliance and risk management', 'Governance-led regulatory frameworks to protect your DIFC operations.', 'DFSA approvals, AML and risk frameworks, compliance monitoring'],
+      ['Executive search', 'Specialist leadership recruitment aligned with DIFC and DFSA requirements.', 'C-suite and board search, key control roles, leadership due diligence'],
+      ['Employment', 'Specialist talent acquisition and onboarding support for businesses in DIFC.', 'Professional recruitment, candidate screening, DIFC onboarding']]
+  };
+  const CARD = { // the cover: facts from the foot of radiantbizdifc.com and its About us page
+    line: 'A DIFC-licensed and DFSA-registered corporate service provider',
+    facts: [['Licensed in DIFC', 'CL14678', 'License No.'], ['Registered with DFSA', 'F013369', 'Reference No.'], ['The Group', '150+', 'Professionals'], ['Offices in', '4 countries', 'UAE, UK, KSA and India']]
+  };
+  const GLOBAL = {
+    label: 'Our Global Presence', head: 'Rooted in Dubai. Connected Globally.',
+    text: 'With offices in the UAE, United Kingdom, India and Saudi Arabia, RadiantBiz combines local expertise with international reach, helping businesses establish, structure and expand across global markets.',
+    offices: [['fuae', 'United Arab Emirates', 'UAE Headquarters'], ['fuk', 'London', 'United Kingdom'], ['fksa', 'Saudi Arabia', 'KSA Office'], ['find', 'India', 'India Office']],
+    line: 'One advisory group. Multiple markets. A connected approach to international business growth.',
+    markets: 'International Markets We Support', about: 'Our advisory network supports company formation and corporate structuring across key business jurisdictions.',
+    list: [['ae', 'UAE'], ['sa', 'Saudi Arabia'], ['om', 'Oman'], ['qa', 'Qatar'], ['sg', 'Singapore'], ['hk', 'Hong Kong'], ['my', 'Malaysia (Labuan)'], ['gb', 'United Kingdom'], ['vg', 'British Virgin Islands'], ['sc', 'Seychelles'], ['ky', 'Cayman Islands'], ['mu', 'Mauritius']]
+  };
+  const LEADERS = {
+    label: 'Leadership', head: 'Backed by a Team of Specialist Consultants',
+    text: 'Rizwan leads a team of specialist consultants who handle each part of an engagement, from regulatory filings to bank account applications. Every client still gets a one-on-one relationship with senior leadership, supported by measurable systems and structured processes. The result is regulatory alignment, consistent execution, and businesses built to last across a wide range of industries.',
+    people: [['rizwan', 'Rizwan Ansari', 'Founder'], ['aamir', 'Ahmad Aamir', 'Director'], ['salman', 'Salman Ansari', 'Senior Executive Officer (SEO)'], ['samira', 'Samira Ebrahimi', 'Business Consultant']],
+    quote: '“Our leadership is built to help ambitious enterprises thrive in the DIFC—combining regulatory precision, strategic foresight, and seamless execution to deliver lasting institutional value.”',
+    by: 'Rizwan Ansari', role: 'Founder', stats: [['8k+', 'Successful Partnerships'], ['21+', 'Years of Experience']]
   };
 
   let fonts;
@@ -151,46 +172,102 @@ window.PS_LAYOUT = (() => {
       }
       doc.restore();
     }
+    const even = (list, w, size, font = 'sReg') => { while (list.some(t => width(clean(t), font, size) > w) && size > 6) size -= .1; return size; }; // one size for a row of labels
     const small = (t, x, y, w, size, color = C.ink, font = 'sReg') => { while (width(clean(t), font, size) > w && size > 6) size -= .25; say(t, x, y, font, size, color); };
 
     // ---- cover ----
     function cover() {
       newPage();
-      const y0 = 84, y1 = 556, h = y1 - y0;
+      const y0 = 84, y1 = 486, h = y1 - y0, own = photos.cover, ph = 196;
       doc.save().rect(0, y0, W, h).clip(); doc.rect(0, y0, W, h).fill(C.deep);
-      if (photos.cover) { photo(photos.cover, 0, y0, W, 262); waves(0, W, y0 + 262, 15, 9, 3, ['#2d9f95'], .9); doc.rect(0, y0 + 262, W, h).fill(C.deep); waves(0, W, y0 + 262, 11, 11, 3, ['#2d9f95', '#5f8fc4'], .8); }
-      else doc.image(window.PS_COVER, 0, y0, {width: W, height: h});
-      doc.restore(); doc.rect(0, y1, W, 4).fill(C.teal);
-      const base = photos.cover ? y1 - (subject ? 100 : 76) : y0 + 104;
-      say('ENGAGEMENT', L, base - 46, 'sBold', 44, C.white, {track: .6}); say('AGREEMENT', L, base, 'sBold', 44, C.white, {track: .6});
-      if (subject) { let z = 14, ls; do { ls = wrap([{t: subject}], 430, z, 'sIt'); z -= .5; } while (ls.length > 2 && z > 9); ls.forEach((l, i) => drawLine(l, L + 1, base + (photos.cover ? 54 : 42) + i * 17, z + .5, '#dbe6f2')); }
-      // who it is for, who made it, and when
-      const y = y1 + 40, who = [f.client, f.company].filter(Boolean), lw = 280;
+      if (own) { photo(own, 0, y0, W, ph); doc.rect(0, y0 + ph, W, h).fill(C.deep); waves(0, W, y0 + ph, 11, 11, 3, ['#2d9f95', '#5f8fc4'], .8); }
+      else { const pw = W * 1.07, pih = pw * 1269 / 1600; doc.image(window.PS_COVER, W - pw, y1 - pih, {width: pw}); }
+      doc.restore(); doc.rect(0, y1 + 3, W, 60).fill(C.white); doc.rect(0, y1, W, 4).fill(C.teal);
+      const base = own ? y0 + ph + 108 : y0 + 100, tw = own ? 430 : 246; let y = base + 24;
+      say('ENGAGEMENT', L, base - 48, 'sBold', 46, C.white, {track: .6}); say('AGREEMENT', L, base, 'sBold', 46, C.white, {track: .6}); doc.rect(L + 1, y - 6, 64, 3).fill(own ? '#2d9f95' : '#7fd3cb');
+      if (subject) { let z = 14.5, ls; do { ls = wrap([{t: subject}], tw, z, 'sIt'); z -= .5; } while (ls.length > 2 && z > 9); ls.forEach((l, i) => drawLine(l, L + 1, y + 17 + i * 17, z + .5, C.white)); y += ls.length * 17 + 5; }
+      if (!own || !subject) para(CARD.line, L + 1, y + 6, tw - 12, 'sReg', 11.4, 16, '#e3f4f1');
+      // who it is for, who made it, and when: every place is shown, filled or not
+      y = y1 + 36; const who = [f.client, f.company].filter(Boolean), by = [f.consultant, f.role].filter(Boolean), lw = 285;
       say('Prepared for', L, y, 'sReg', 10.4, C.teal);
-      if (who.length) { small(who[0], L, y + 25, lw, 20, C.title, 'sBold'); [f.client && f.position, who[1]].filter(Boolean).forEach((t, i) => small(t, L, y + 43 + i * 15, lw, 11.4, C.note)); }
+      if (who.length) { small(who[0], L, y + 24, lw, 20, C.title, 'sBold'); [f.client && f.position, who[1]].filter(Boolean).forEach((t, i) => small(t, L, y + 41 + i * 14.5, lw, 11.4, C.note)); }
       else gapNote('[Full Name of Person Inquiring]', L, y + 9, 12);
-      const by = [f.consultant, f.role].filter(Boolean); if (by.length) { say('Prepared by', L, y + 92, 'sReg', 10.4, C.teal); small(by[0], L, y + 109, lw, 13, C.title, 'sBold'); if (by[1]) small(by[1], L, y + 124, lw, 10.8, C.note); }
-      const rx = 358, rw = R - rx, rows = [['Reference No.', f.ref || '[ENG-YYYY-XXXX]', !f.ref], ['Date', LONG(f.date) || '[DD Month YYYY]', !f.date], ...(f.valid ? [['Valid until', LONG(f.valid)]] : [])];
-      rows.forEach(([a, b, no], i) => { const ry = y - 14 + i * 44; doc.rect(rx, ry, rw, .7).fill(C.soft); say(a, rx, ry + 15, 'sReg', 10.4, C.teal); if (no) gapNote(b, rx, ry + 20, 11); else small(b, rx, ry + 31, rw, 13, C.title, 'sBold'); });
+      const yb = y + (who.length && f.client && f.position && who[1] ? 84 : 78); doc.rect(L, yb - 15, lw, .7).fill(C.soft); say('Prepared by', L, yb, 'sReg', 10.4, C.teal);
+      if (by.length) { small(by[0], L, yb + 17, lw, 13, C.title, 'sBold'); if (by[1]) small(by[1], L, yb + 31, lw, 10.8, C.note); } else if (final) small('RadiantBiz Corporate Services (DIFC) Limited', L, yb + 17, lw, 12, C.title, 'sBold'); else gapNote('[Consultant Name]', L, yb + 7, 11);
+      const rx = 366, rw = R - rx, rows = [['Reference No.', f.ref || '[ENG-YYYY-XXXX]', !f.ref], ['Date', LONG(f.date) || '[DD Month YYYY]', !f.date], ['Valid until', LONG(f.valid) || '[DD Month YYYY]', !f.valid]];
+      rows.forEach(([a, b, no], i) => { const ry = y - 14 + i * 42; if (i) doc.rect(rx, ry, rw, .7).fill(C.soft); say(a, rx, ry + 14, 'sReg', 10.4, C.teal); if (no) gapNote(b, rx, ry + 18, 10.6); else small(b, rx, ry + 30, rw, 13, C.title, 'sBold'); });
+      // RadiantBiz in four facts
+      const sy = 672, sh = 72, cw = FULL / 4, z = even(CARD.facts.map(x => x[1]), cw - 20, 13, 'sBold'), zs = even(CARD.facts.map(x => x[2]), cw - 20, 9.6); doc.rect(L, sy, FULL, sh).fill(SAGE); doc.rect(L, sy, FULL, 2.4).fill(C.teal);
+      CARD.facts.forEach(([a, b, c], i) => { const x = L + i * cw; if (i) doc.rect(x, sy + 16, .7, sh - 30).fill('#c5d6d3'); say(a, x + 12, sy + 23, 'sReg', 9.6, C.teal); say(b, x + 12, sy + 41, 'sBold', z, C.title); say(c, x + 12, sy + 56, 'sReg', zs, C.note); });
     }
     // what the notes did not give: always marked, never guessed
     // The PDF that is saved says so in plain words, without brackets
     function gapNote(t, x, y, size = S, w = 0) { if (final) { say('To be confirmed', w ? x : x + 2, y + size * 1.14, 'sIt', Math.min(size, 12), C.note); return size * 1.62; } const tw = w || width(clean(t), 'sBold', size) + 12, h = size * 1.62; doc.save().rect(x, y, tw, h).fill(C.gapbg); doc.lineWidth(.7).strokeColor(C.gapline).dash(2.2, {space: 1.8}).rect(x, y, tw, h).stroke().undash().restore(); say(t, x + 6, y + size * 1.14, 'sBold', size, C.gap); return h; }
 
-    // ---- one page about RadiantBiz ----
+    // ---- pages about RadiantBiz: each is a stack of blocks, and the space left over is shared out between them, so a page always reaches its foot ----
+    const PIC = window.PS_PICS, tall = (t, w, font, size, lead) => wrap([{t}], w, size, font).length * lead, SAGE = '#eef3f2', LIGHT = '#dbe6f2', MINT = '#8fd3ca';
+    function stack(top, blocks, most = 30) { // [height, draw, gap above, how much of the spare height the block itself may take]
+      const used = blocks.reduce((a, b) => a + b[0] + (b[2] || 0), top), grow = blocks.reduce((a, b) => a + (b[3] || 0), 0); if (window.PS_DEBUG) console.log('spare', Math.round(BOT - used)); let spare = Math.max(0, BOT - used); const g = Math.min(spare, grow); spare -= g;
+      const n = blocks.filter(b => b[2]).length, each = Math.min(most, spare / (n || 1)); let y = top;
+      for (const [h, draw, gap = 0, own = 0] of blocks) { y = Math.round(y + gap + (gap ? each : 0)); const e = grow ? g * own / grow : 0; draw(y, h + e); y += h + e; }
+      return y;
+    }
+    const label = (t, x, y) => { doc.save().translate(x + 4, y - 3.4).rotate(45).rect(-3, -3, 6, 6).fill(C.teal).restore(); say(t, x + 14, y, 'mSemi', 9.4, C.teal); };
+    const headline = (t, x, y, w, size = 25) => { while (width(t, 'sBold', size) > w) size -= .5; say(t, x, y, 'sBold', size, C.title); doc.rect(x, y + 13, 64, 3).fill(C.teal); };
+    function figures(list, x, y, w, h) { const cw = w / list.length; doc.rect(x, y, w, h).fill(SAGE); list.forEach(([a, b], i) => { const cx = x + i * cw; if (i) doc.rect(cx, y + 12, .7, h - 24).fill('#c5d6d3'); say(a, cx + cw / 2, y + h / 2 + 1, 'sBold', 21, C.teal, {center: true}); say(b, cx + cw / 2, y + h / 2 + 17, 'sReg', 10, C.note, {center: true}); }); }
     function profile() {
       newPage();
-      let y = 100; say('About RadiantBiz DIFC', L, y + 18, 'sBold', 27, C.title); doc.rect(L, y + 31, 64, 3).fill(C.teal);
-      y = para(PROFILE.lead, L, y + 50, FULL, 'sBold', 14.2, 19.6, C.sub) + 20;
-      const px = 356, pw = R - px, lw = px - L - 26, shot = photos.team || slots, top = y;
-      for (const t of PROFILE.body) y = para(t, L, y, lw, 'sReg', 11.8, 17, C.ink) + 11;
-      let qy = top; if (shot) { photos.team ? photo(photos.team, px, qy, pw, 128) : emptySlot('Photo space: team or office', px, qy, pw, 128); qy += 128; }
-      const qs = shot ? 12 : 14, ql = shot ? 16.4 : 20, qh = wrap([{t: PROFILE.quote}], pw - 36, qs, 'sIt').length * ql + 74, end = Math.max(y - 6, qy + qh);
-      doc.save().rect(px, qy, pw, end - qy).clip(); doc.rect(px, qy, pw, end - qy).fill(C.deep); rosette(px + pw, end, [[128, 26, 14, 8, '#24588c'], [74, 22, 12, 8, '#1f7f79'], [30, 12, 8, 7, '#3d7fae']], .6); doc.restore();
-      const qb = para(PROFILE.quote, px + 18, qy + 20, pw - 36, 'sIt', qs, ql, C.white); say(PROFILE.by, px + 18, qb + 22, 'sBold', 11, '#8fd3ca'); say(PROFILE.role, px + 18, qb + 36, 'sReg', 9.6, '#dbe6f2');
-      y = Math.max(end, y) + 32; say('What we do', L, y + 12, 'sBold', 17, C.title); y += 28;
-      const gw = (FULL - 40) / 3, gh = Math.min(118, (BOT - y) / 2 - 8);
-      PROFILE.services.forEach(([a, b], i) => { const x = L + (i % 3) * (gw + 20), ty = y + Math.floor(i / 3) * (gh + 10); doc.rect(x, ty, gw, 2.2).fill(i % 2 ? C.sub3 : C.teal); say(a, x, ty + 20, 'sBold', 11.6, C.title); para(b, x, ty + 28, gw, 'sReg', 10.6, 14.4, C.ink); });
+      const gut = 26, cw = (FULL - gut) / 2, bs = 10.8, bl = 15, col = (a, x, y, w) => a.reduce((q, t) => para(t, x, q, w, 'sReg', bs, bl, C.ink) + 8, y), colH = a => a.reduce((q, t) => q + tall(t, cw, 'sReg', bs, bl) + 8, -8);
+      const px = 168, qx = L + px + 4, qw = R - qx - 18, qs = 13.8, ql = 19.4, bh = tall(PROFILE.quote, qw, 'sIt', qs, ql), th = tall(PROFILE.bio, qw, 'sReg', 9.6, 13.4), fh = 15 + bh + 46 + 10 + th + 14, sw = 188, rows = PROFILE.services.length;
+      stack(88, [
+        [34, y => headline('About RadiantBiz DIFC', L, y + 21, FULL, 27)],
+        [tall(PROFILE.lead, FULL, 'sBold', 13.6, 18.8), y => para(PROFILE.lead, L, y, FULL, 'sBold', 13.6, 18.8, C.sub), 14],
+        [Math.max(colH(PROFILE.left), colH(PROFILE.right)), y => { col(PROFILE.left, L, y, cw); col(PROFILE.right, L + cw + gut, y, cw); }, 12],
+        [48, (y, h) => figures(PROFILE.stats, L, y, FULL, h), 14, 10],
+        // the founder: photo, quote, name and title in one block
+        [fh, (y, h) => {
+          doc.save().rect(L, y, FULL, h).clip(); doc.rect(L, y, FULL, h).fill('#14304c'); rosette(R, y + h, [[150, 30, 14, 8, '#2a6096'], [88, 26, 12, 8, '#1f7f79'], [36, 14, 8, 7, '#3d7fae']], .38);
+          doc.image(PIC.founder, L, y, {cover: [px, h], align: 'center', valign: 'top'}); const g = doc.linearGradient(L + px - 34, 0, L + px, 0); g.stop(0, '#14304c', 0).stop(1, '#14304c', 1); doc.rect(L + px - 34, y, 34.5, h).fill(g); doc.restore(); doc.rect(L, y + h - 3, FULL, 3).fill(C.teal);
+          let q = y + (h - fh) / 2 + 15; q = para(PROFILE.quote, qx, q, qw, 'sIt', qs, ql, C.white); say(PROFILE.by, qx, q + 20, 'sBold', 13, MINT); say(PROFILE.role, qx, q + 35, 'sReg', 10, LIGHT); doc.rect(qx, q + 46, 40, .9).fill('#3f8f8a'); para(PROFILE.bio, qx, q + 56, qw, 'sReg', 9.6, 13.4, LIGHT);
+        }, 14, 14],
+        [16, y => say('What we do', L, y + 13, 'sBold', 16, C.title), 14],
+        [rows * 28.5, (y, h) => PROFILE.services.forEach(([a, b, c], i) => { const rh = h / rows, ty = y + i * rh, m = ty + rh / 2; doc.rect(L, ty, FULL, .7).fill(C.soft); doc.rect(L, ty, 46, 1.8).fill(i % 2 ? C.sub3 : C.teal); small(a, L, m + 4, sw - 10, 11.2, C.title, 'sBold'); small(b, L + sw, m - 1.5, FULL - sw, 10.4, C.ink); small(c, L + sw, m + 11.5, FULL - sw, 9.6, C.teal); }), 6, 26]
+      ], 14);
+    }
+    function map(x, y, w) { // land as dots, with a pin on every market in the list and on every office
+      const M = window.PS_MAP, d = w / M.cols, dot = d * .37; doc.fillColor('#b9d3cf');
+      M.rows.forEach((r, j) => { const bits = [...r].reduce((a, c) => a * 36n + BigInt(parseInt(c, 36)), 0n).toString(2).slice(1); for (let i = 0; i < bits.length; i++) if (bits[i] === '1') doc.circle(x + (i + .5) * d, y + (j + .5) * d, dot); }); doc.fill();
+      const home = ['ae', 'sa', 'gb', 'in']; for (const [k, [a, b]] of Object.entries(M.pins)) { const big = home.includes(k), px = x + a * d, py = y + b * d; if (big) doc.circle(px, py, 5.6).fillOpacity(.22).fill(C.teal).fillOpacity(1); doc.circle(px, py, big ? 3 : 2.3).lineWidth(.7).fillAndStroke(big ? C.teal : C.title, C.white); }
+    }
+    function world() {
+      newPage(); doc.addNamedDestination('world', 'XYZ', null, 72, null); doc.outline.addItem(GLOBAL.label);
+      const M = window.PS_MAP, mw = FULL - 92, mh = mw / M.cols * M.rows.length, gap = 10, ow = (FULL - 28 - gap * 3) / 4, zo = even(GLOBAL.offices.map(x => x[1]), ow - 16, 11, 'sBold'), cw = (FULL - gap * 3) / 4, rows = Math.ceil(GLOBAL.list.length / 4);
+      stack(88, [
+        [10, y => label(GLOBAL.label, L, y + 9)],
+        [32, y => headline(GLOBAL.head, L, y + 18, FULL, 25), 10],
+        [tall(GLOBAL.text, FULL, 'sReg', 11.4, 16.4), y => para(GLOBAL.text, L, y, FULL, 'sReg', 11.4, 16.4, C.ink), 10],
+        [134, (y, h) => { doc.rect(L, y, FULL, h).fill(SAGE); GLOBAL.offices.forEach(([k, a, b], i) => { const x = L + 14 + i * (ow + gap), oh = h - 28; doc.rect(x, y + 14, ow, oh).fill(C.white); doc.rect(x, y + 14, ow, 2.2).fill(C.teal); doc.image(PIC[k], x + 10, y + 14 + (oh - 106) / 2 + 14, {fit: [54, 50]}); say(a, x + 10, y + h - 14 - 27, 'sBold', zo, C.title); say(b, x + 10, y + h - 14 - 12, 'sReg', 9.8, C.teal); }); }, 14, 16],
+        [22, y => { doc.rect(L, y, 2.4, 22).fill('#d9a441'); small(GLOBAL.line, L + 12, y + 14.6, FULL - 14, 11.6, C.sub, 'sBold'); }, 12],
+        [16, y => say(GLOBAL.markets, L, y + 13, 'sBold', 16, C.title), 18],
+        [14, y => say(GLOBAL.about, L, y + 10, 'sReg', 11, C.ink), 5],
+        [mh + 16, (y, h) => { doc.rect(L, y, FULL, h).fill('#f6faf9'); map(L + 46, y + (h - mh) / 2, mw); }, 8],
+        [rows * 24 + (rows - 1) * 7, (y, h) => GLOBAL.list.forEach(([k, a], i) => { const bh = (h - (rows - 1) * 7) / rows, x = L + i % 4 * (cw + gap), by = y + Math.floor(i / 4) * (bh + 7); doc.lineWidth(.7).rect(x, by, cw, bh).fillAndStroke(C.white, '#cfdedb'); doc.image(PIC[k], x + 8, by + bh / 2 - 6.6, {width: 17.4}); small(a, x + 31, by + bh / 2 + 3.7, cw - 35, 10.4, C.ink); }), 10, 14]
+      ], 12);
+    }
+    function leadership() {
+      newPage(); doc.addNamedDestination('leaders', 'XYZ', null, 72, null); doc.outline.addItem(LEADERS.label);
+      const gap = 13, cw = (FULL - gap * 3) / 4, ph = cw * 605 / 520, zr = even(LEADERS.people.map(x => x[2]), cw - 14, 9.8), qw = 292, qs = 12.4, ql = 17, qh = tall(LEADERS.quote, qw, 'sIt', qs, ql) + 38;
+      const end = stack(88, [
+        [10, y => label(LEADERS.label, L, y + 9)],
+        [32, y => headline(LEADERS.head, L, y + 18, FULL, 25), 10],
+        [tall(LEADERS.text, FULL, 'sReg', 11.4, 16.4), y => para(LEADERS.text, L, y, FULL, 'sReg', 11.4, 16.4, C.ink), 10],
+        [ph + 48, y => LEADERS.people.forEach(([k, a, b], i) => { const x = L + i * (cw + gap); doc.rect(x, y, cw, ph + 48).fill(SAGE); doc.image(PIC[k], x, y, {width: cw}); doc.rect(x, y + ph, cw, 2.4).fill(C.teal); small(a, x + 8, y + ph + 21, cw - 14, 12.2, C.title, 'sBold'); say(b, x + 8, y + ph + 36, 'sReg', zr, C.note); }), 16]
+      ], 0), y = end + 18, h = BOT + 4 - y;
+      // the whole team, the founder's words and the two figures, on a band across the page
+      doc.save().rect(0, y, W, h).clip(); doc.rect(0, y, W, h).fill('#1f7a74'); rosette(W, y + h, [[190, 34, 16, 8, '#5fb3ab'], [112, 28, 14, 8, '#8fd3ca'], [50, 16, 10, 7, '#5fb3ab']], .28); doc.restore();
+      const fh = Math.min(FULL * 597 / 1500, h - qh - 20 - 36), low = y + 20 + fh, foot = y + h - low; photo(photos.team || PIC.team, L, y + 20, FULL, fh);
+      const q = para(LEADERS.quote, L, low + (foot - qh) / 2 - 1, qw, 'sIt', qs, ql, C.white); say(LEADERS.by, L, q + 20, 'sBold', 14, C.white); say(LEADERS.role, L, q + 35, 'sReg', 10.4, '#bfe6e0');
+      const sx = L + qw + 32, sw = (R - sx - 18) / 2, z = even(LEADERS.stats.map(x => x[1]), sw, 10.4), sy = low + (foot - 60) / 2; LEADERS.stats.forEach(([a, b], i) => { const u = sx + i * (sw + 18); doc.rect(u, sy, sw, 1).fill(MINT); say(a, u, sy + 37, 'sBold', 32, C.white); say(b, u, sy + 55, 'sReg', z, '#e3f4f1'); });
     }
 
     // ---- offer pages: a list of atoms, each with a height, laid out with keep-together rules ----
@@ -206,7 +283,7 @@ window.PS_LAYOUT = (() => {
     const isDash = t => /^[\s–—-]*$/.test(t);
 
     function tableAtoms(tb, gap) {
-      const rows = tb.rows.map(r => r.map(c => ({...c}))).filter(r => r.length);
+      const rows = tb.rows.map(r => r.map(c => ({...c, runs: /^\s*\|/.test(plain(c)) ? c.runs.map((x, i) => i ? x : {...x, t: x.t.replace(/^\s*\|\s*/, '')}) : c.runs}))).filter(r => r.length);
       if (!rows.length) return;
       // A header whose other cells span two rows hides a group label under its first cell
       if (rows.length > 2 && rows[1].length === 1 && rows[0].length > 1 && rows[0].filter(c => c.rs === 2).length === rows[0].length - 1) rows[0].forEach(c => c.rs = 1);
@@ -225,7 +302,7 @@ window.PS_LAYOUT = (() => {
       const bold = r => r.every(c => !c.t || c.runs.every(x => x.b || !x.t.trim()));
       const kinds = cells.map((r, i) => {
         const full = r.filter(c => !isDash(c.t)), a = r[0] ? r[0].t : '';
-        if (i === 0 && rows.length > 1 && n > 1 && full.length > 1 && !full.slice(1).some(c => isNum(c.t)) && (bold(r) || (n > 2 && full.length === n && full.every(c => c.t.length < 40)))) return 'head';
+        if (i === 0 && rows.length > 1 && n > 1 && full.length > 1 && !full.slice(1).some(c => isNum(c.t)) && (bold(r) || (n === 2 && full.length === 2 && full.every(c => c.t.length < 40) && !/:$/.test(a) && /^(no\.?|feature|item|step|phase|stage|service|document|requirement|description|topic|area|package|fee|cost|milestone)s?\b/i.test(a) && a.split(/\s+/).length < 4) || (n > 2 && full.length === n && full.every(c => c.t.length < 40)))) return 'head';
         if (/^(grand |overall )?total\b/i.test(a)) return 'total';
         if (/^sub-?\s?total\b/i.test(a)) return 'sub';
         if (n > 1 && full.length === 1 && full[0] === r[0] && (r[0].cs > 1 || r.length === 1 || bold([r[0]])) && r.reduce((s, c) => s + c.cs, 0) === busy[i].filter(Boolean).length) return 'group';
@@ -272,14 +349,14 @@ window.PS_LAYOUT = (() => {
         return Math.max(lead + 2 * PY, ...r.filter(c => c.rs === 1).map(c => c.hh));
       });
       cells.forEach((r, i) => r.forEach(c => { if (c.rs > 1) { const s = sum(heights.slice(i, i + c.rs)); if (c.hh > s) heights[i + c.rs - 1] += c.hh - s; } }));
-      const drawRow = i => y => {
-        const k = kinds[i], h = heights[i], fill = {total: C.teal, group: C.group, head: C.title, sub: '#eef3f9'}[k];
+      const plainRows = cells.every(r => r.every(c => c.rs === 1)), drawRow = i => (y, e = 0) => {
+        const k = kinds[i], h = heights[i] + e, fill = {total: C.teal, group: C.group, head: C.title, sub: '#eef3f9'}[k];
         const from = i && cells.slice(0, i).flatMap((r, a) => r.filter(c => a + c.rs > i)); // cells that reach down into this row keep their own fill
         if (fill) for (let q = 0; q < n; q++) if (!from || !from.some(c => q >= c.c && q < c.c + c.cs)) doc.rect(xs[q], y, xs[q + 1] - xs[q] + (q < n - 1 ? .3 : 0), h).fill(fill);
         let covered = 0;
         for (const c of cells[i]) {
           if (c.c < covered) continue; covered = c.e;
-          const ch = sum(heights.slice(i, i + c.rs));
+          const ch = sum(heights.slice(i, i + c.rs)) + e;
           if (fill && c.rs > 1) doc.rect(xs[c.c], y + h, xs[c.e] - xs[c.c], ch - h).fill(fill);
           if (!fill || k === 'sub') doc.rect(xs[c.c], y + ch - .5, xs[c.e] - xs[c.c], .6).fill(C.soft);
           const top = y + (ch - c.lines.length * lead) / 2, num = numeric[c.c] && c.cs === 1;
@@ -288,7 +365,7 @@ window.PS_LAYOUT = (() => {
       };
       const id = ++ids, headH = sum(heights.slice(0, head)), drawHead = y => { for (let k = 0; k < head; k++) { drawRow(k)(y); y += heights[k]; } };
       const joined = i => cells.slice(0, i + 1).some((r, a) => r.some(c => a + c.rs - 1 > i));
-      cells.forEach((r, i) => add({gap: i ? 0 : gap, h: heights[i], draw: drawRow(i), group: id, groupH: sum(heights), after: i === cells.length - 1 ? 5 : 0,
+      cells.forEach((r, i) => add({gap: i ? 0 : gap, h: heights[i], draw: drawRow(i), grow: plainRows ? 3.4 : 0, group: id, groupH: sum(heights), after: i === cells.length - 1 ? 5 : 0,
         keepNext: i < cells.length - 1 && (cells.length <= 7 || i < head + 1 || i === cells.length - 2 || kinds[i] === 'group' || joined(i) || /sub|total/.test(kinds[i + 1])), repeat: head && i >= head ? {h: headH, draw: drawHead} : null}));
     }
 
@@ -303,9 +380,22 @@ window.PS_LAYOUT = (() => {
     const cross = (x, y, s) => doc.lineWidth(1.2).strokeColor('#9b3b3b').moveTo(x, y).lineTo(x + s, y + s).moveTo(x + s, y).lineTo(x, y + s).stroke();
     const PLAINLIST = new Set([K.SUB.summary, K.SUB.needs, K.SUB.client, K.SUB.assumptions, K.SUB.next, K.SUB.timeline]);
     function flow(list, style, first = 'h2') { // the client's own text; style: scope, out or fees
-      let prev = first, inScope = style === 'scope'; const counters = [];
-      for (const b of list) {
-        if (b.k !== 'li') counters.length = 0;
+      let prev = first, before = '', inScope = style === 'scope'; const counters = [];
+      for (let at = 0; at < list.length; at++) {
+        const b = list[at]; if (b.k !== 'li') counters.length = 0;
+        // short points stand in two columns, read down, so a list uses the width of the page
+        if (b.k === 'li' && prev !== 'li') {
+          let to = at; while (to < list.length && list[to].k === 'li') to++;
+          const run = list.slice(at, to), cw = (FULL - 18) / 2, tw = cw - 21, sets = run.length > 3 && run.length < 17 && run.every(q => !q.lvl && !q.ord && !/:$/.test(plain(q))) ? run.map(q => wrap(q.runs, tw, S)) : [];
+          if (sets.length && sets.every(q => q.length < 2)) {
+            const on = inScope, rows = Math.ceil(sets.length / 2); for (let i = 0; i < rows; i++) {
+              const pair = [sets[i], sets[i + rows]].filter(Boolean), last = i === rows - 1;
+              add({item: ++ids, gap: i ? 4 : /^h/.test(prev) ? 0 : 4.5, h: Math.max(...pair.map(q => q.length)) * LEAD, keepNext: !last, draw: y => pair.forEach((q, c) => {
+                const x = L + 21 + c * (cw + 18), m = y + S * .98; on ? tick(x - 19, m - 8.6, 9.6, true) : style === 'out' ? cross(x - 17.4, m - 7, 6.4) : doc.circle(x - 11, m - 3.3, 1.9).fill(C.teal); q.forEach((l, k) => drawLine(l, x, m + k * LEAD, S, C.ink)); })});
+            }
+            prev = 'li'; before = ''; at = to - 1; continue;
+          }
+        }
         const t = b.runs ? plain(b) : '', colon = /:$/.test(t);
         if (b.k === 'h3') { if (style === 'scope') inScope = !PLAINLIST.has(t); textAtoms(wrap([{t}], FULL, 12, 'sBold'), {gap: prev === 'h2' ? 0 : 13, size: 12, lead: 15.4, color: C.sub, keep: true, justify: false}); atoms[atoms.length - 1].after = 3; }
         else if (b.k === 'p' && K.blank(b)) add({gap: /^h/.test(prev) ? 2 : 9, h: 22, after: 3, draw: y => final ? say({[K.BLANK.C]: 'Fees: to be confirmed', [K.BLANK.D]: 'Payment terms: to be confirmed'}[t] || 'To be confirmed', L, y + 13, 'sIt', S, C.note) : gapNote(t, L, y + 1, 11.4, FULL)});
@@ -322,13 +412,13 @@ window.PS_LAYOUT = (() => {
           const num = counters[lvl], on = inScope, mark = b.ord ? y => say(num + '.', x - 6, y, 'sBold', S, C.teal, {right: true}) : y => !lvl && on ? tick(x - 19, y - 8.6, 9.6, true) : !lvl && style === 'out' ? cross(x - 17.4, y - 7, 6.4) : lvl % 2 ? doc.circle(x - 10.4, y - 3.2, 1.6).lineWidth(.7).strokeColor(C.ink).stroke() : doc.circle(x - 11, y - 3.3, 1.9).fill(C.teal);
           textAtoms(wrap(b.runs, R - x, S), {x, gap: prev === 'li' ? 4 : /^h/.test(prev) ? 0 : 4.5, mark, item: ++ids});
           if (colon) atoms[atoms.length - 1].keepNext = true;
-        } else if (b.k === 'table') tableAtoms(b, /^h/.test(prev) ? 2 : 8);
-        else if (b.k === 'break') add({brk: true});
-        prev = b.k;
+        } else if (b.k === 'table') { if (prev === 'p' && atoms.length && before.length < 70 && !/[.;!?]$/.test(before)) atoms[atoms.length - 1].keepNext = true; tableAtoms(b, /^h/.test(prev) ? 2 : 8); } // a short line above a table is its title
+        else if (b.k === 'break') continue; // page breaks of the pasted file mean nothing here: the template sets its own pages
+        prev = b.k; before = t;
       }
     }
     // Sections 4 to 13: the heading stands beside its text, so the lines stay short and each clause is easy to find
-    const SX = 186, SW = R - SX, LS = 10.3, LL = 14.1;
+    const SX = 186, SW = R - SX; let LS = 10.3, LL = 14.1;
     function clause(s) {
       const from = atoms.length, hl = wrap([{t: s.head}], SX - L - TAB - 22, 12.6, 'sBold'), hh = Math.max(TAB, hl.length * 15.6) + 4;
       const head = y => { doc.addNamedDestination('s' + s.n, 'XYZ', null, y - 14, null); doc.rect(L, y - 1, FULL, .7).fill(C.soft); doc.rect(L, y - 1, TAB, TAB).fill(C.title); say(s.n + '.', L + TAB / 2 + .6, y + 16.2, 'sBold', 13, C.white, {center: true}); hl.forEach((l, i) => drawLine(l, L + TAB + 10, y + 15.8 + i * 15.6, 12.6, C.title)); doc.outline.addItem(s.n + '. ' + s.head); };
@@ -337,17 +427,17 @@ window.PS_LAYOUT = (() => {
       if (s.body.length === 0) only();
       for (const b of s.body) {
         if (b.k !== 'li') count = 0;
-        if (b.k === 'table') { only(); tableAtoms(b, 10); } // an extra point holds what the team put there
+        if (b.k === 'table') { only(); const so = atoms.slice(from).reduce((a, x) => a + x.gap + x.h, 0) - 20; tableAtoms(b, Math.max(10, hh + 8 - so)); if (atoms[atoms.length - 1].group) atoms[atoms.length - 1].after = 8; } // an extra point holds what the team put there
         else if (b.k === 'li') { const lvl = Math.min(3, b.lvl || 0), x = 14 + lvl * 14, num = b.ord ? ++count : 0; text(b.runs, {in: x, gap: 4, mark: y => num ? say(num + '.', SX + x - 4, y, 'sBold', LS, C.teal, {right: true}) : doc.circle(SX + x - 8, y - 3.2, 1.8).fill(C.teal)}); }
         else if (b.k) { const t = plain(b); if (t) text(final && /^\[[^\]]*\]$/.test(t) ? [{t: 'To be confirmed', i: true}] : b.k === 'h3' ? [{t, b: true}] : b.runs); }
         else if (typeof b === 'string') text([{t: b}]); else if (b.b) text([{t: b.b, b: true}, {t: b.t}]);
         else if (b.lists) { atoms[atoms.length - 1].keepNext = true; kyc(b.lists); } else textAtomsNote(b.note);
       }
-      const own = atoms.slice(from), all = own.reduce((a, x) => a + x.gap + x.h, 0); let sum = 0;
+      const own = atoms.slice(from); own.forEach(a => a.clause = s.n); const all = own.reduce((a, x) => a + x.gap + x.h, 0); let sum = 0;
       for (const a of own) { if (a === own[own.length - 1]) break; sum += a.h + a.gap; if (all < 150 || sum < hh + 6) a.keepNext = true; }
       if (all - 20 < hh) own[own.length - 1].after = hh - all + 20; // a heading of several lines beside a short text
     }
-    const textAtomsNote = t => { wrap([{t, i: true}], FULL, 9.8).forEach((l, i, ls) => add({gap: i ? 0 : 11, h: 13, keepNext: i < ls.length - 1, draw: y => drawLine(l, L, y + 9.6, 9.8, C.note)})); };
+    const textAtomsNote = t => { wrap([{t, i: true}], FULL, 9.8).forEach((l, i, ls) => add({note: true, gap: i ? 0 : 11, h: 13, keepNext: i < ls.length - 1, draw: y => drawLine(l, L, y + 9.6, 9.8, C.note)})); };
     // two tick lists side by side, row by row, so they can run over a page
     function kyc(lists) {
       const cw = (FULL - 16) / 2, tw = cw - 42, xs = [L, L + cw + 16], heads = lists.map(l => wrap([{t: l.head}], cw - 24, 10.6, 'sBold')), rows = Math.max(...lists.map(l => l.items.length)), hh = Math.max(...heads.map(x => x.length)) * 13.6 + 15;
@@ -356,7 +446,7 @@ window.PS_LAYOUT = (() => {
       add({gap: 12, h: hh, keepNext: true, draw: top});
       for (let r = 0; r < rows; r++) {
         const h = Math.max(...lines.map(l => l[r] ? l[r].length : 0)) * 12.9 + 11;
-        add({h, keepNext: r < 1 || r >= rows - 2 && r < rows - 1, repeat: {h: hh, draw: top}, draw: y => xs.forEach((x, c) => { doc.save().rect(x, y, cw, h).fill('#f7f9fc').restore(); const it = lines[c][r]; if (!it) return; if (r) doc.rect(x + 12, y, cw - 24, .5).fill(C.line); tick(x + 12, y + 7.2, 10, false); it.forEach((l, i) => drawLine(l, x + 31, y + 15.6 + i * 12.9, 9.9, C.ink)); })});
+        add({h, kyc: true, grow: 5, keepNext: r < 1 || r >= rows - 2 && r < rows - 1, repeat: {h: hh, draw: top}, draw: (y0, e = 0) => xs.forEach((x, c) => { doc.save().rect(x, y0, cw, h + e + .3).fill('#f7f9fc').restore(); const y = y0 + e / 2, it = lines[c][r]; if (!it) return; if (r) doc.rect(x + 12, y0, cw - 24, .5).fill(C.line); tick(x + 12, y + 7.2, 10, false); it.forEach((l, i) => drawLine(l, x + 31, y + 15.6 + i * 12.9, 9.9, C.ink)); })});
       }
     }
     // acceptance: the wording and both signature columns always stand together
@@ -364,12 +454,12 @@ window.PS_LAYOUT = (() => {
       const E = K.END, ls = wrap([{t: part.X.length ? E.text.replace('Sections 4 through 13', 'Sections 4 through ' + (K.FIRST - 1 + part.X.length)) : E.text}], FULL, S), cw = (FULL - 18) / 2, name = f.company || f.client, h = 156;
       add({k: 'h2', label: E.head, dest: 'send', gap: 26, h: 30, after: 6, keepNext: true, draw: y => { doc.addNamedDestination('send', 'XYZ', null, y - 14, null); doc.save().rect(L, y, FULL, 28).clip(); doc.rect(L, y, FULL, 28).fill(C.deep); doc.rect(L, y + 1, FULL, 26).clip(); waves(L + 150, R, y + 14, 11, 12, 5, ['#1f7f79', '#2a5c93'], .85); doc.restore(); say(E.head, L + 12, y + 19.4, 'sBold', 15, C.white); doc.outline.addItem(E.head); }});
       textAtoms(ls, {gap: 0, keep: true}); atoms[atoms.length - 1].after = 12;
-      add({h, group: ++ids, groupH: h, draw: y => [0, 1].forEach(i => {
+      add({h, group: ++ids, groupH: h, grow: 64, draw: (y, e = 0) => [0, 1].forEach(i => { const h = 156 + e, s1 = e * .55;
         const x = L + i * (cw + 18), a = x + 12, b = x + cw - 12, rule = (from, yy) => doc.rect(from, yy, b - from, .7).fill(C.ink), hl = wrap([{t: i ? E.them : E.us}], cw - 24, 10.4, 'sBold');
         doc.rect(x, y, cw, h).fill(C.white); doc.rect(x, y, cw, 36).fill(C.tint); doc.lineWidth(.7).strokeColor(C.grid).rect(x, y, cw, h).stroke(); doc.rect(x, y, cw, 2.4).fill(i ? C.sub3 : C.teal);
         hl.forEach((l, j) => drawLine(l, a, y + (hl.length > 1 ? 16.5 : 22.5) + j * 12.4, 10.4, C.title));
-        if (!i) { const w = say(E.sign + ' ', a, y + 98, 'sReg', 10.4, C.ink); rule(a + w, y + 99.5); const w2 = say(E.date + ' ', a, y + 136, 'sReg', 10.4, C.ink); rule(a + w2, y + 137.5); }
-        else { if (name) small(name, a, y + 56, cw - 24, 11.4, C.title, 'sBold'); else if (!final) gapNote(E.name, a, y + 44, 8.6); rule(a, y + 99.5); const w = say(E.date + ' ', a, y + 136, 'sReg', 10.4, C.ink); rule(a + w, y + 137.5); say(E.when, b, y + 134.5, 'sReg', 8.6, '#98a5b5', {right: true}); }
+        if (!i) { const w = say(E.sign + ' ', a, y + 98 + s1, 'sReg', 10.4, C.ink); rule(a + w, y + 99.5 + s1); const w2 = say(E.date + ' ', a, y + 136 + e, 'sReg', 10.4, C.ink); rule(a + w2, y + 137.5 + e); }
+        else { if (name) small(name, a, y + 56, cw - 24, 11.4, C.title, 'sBold'); else if (!final) gapNote(E.name, a, y + 44, 8.6); rule(a, y + 99.5 + s1); const w = say(E.date + ' ', a, y + 136 + e, 'sReg', 10.4, C.ink); rule(a + w, y + 137.5 + e); say(E.when, b, y + 134.5 + e, 'sReg', 8.6, '#98a5b5', {right: true}); }
       })});
     }
     function addressed() { // section 1
@@ -381,9 +471,9 @@ window.PS_LAYOUT = (() => {
       });
     }
     function compose(k) {
-      squeeze = k; S = 10.7 - (1 - k) * 4; LEAD = 13.9 * (.4 + .6 * k); atoms.length = 0;
+      squeeze = k; S = 10.7 - (1 - k) * 5; LEAD = 13.9 * (.4 + .6 * k); LS = 10.3 - (1 - k) * 5; LL = 14.1 * (.4 + .6 * k); atoms.length = 0;
       addressed();
-      section('2', K.MAIN.A); if (photos.offer || slots) add({gap: 0, h: 128, after: 9, keepNext: true, draw: y => photos.offer ? photo(photos.offer, L, y, FULL, 128) : emptySlot('Photo space: for this service', L, y, FULL, 128)});
+      section('2', K.MAIN.A); if (photos.offer || slots) add({gap: 0, h: 128, after: 9, draw: y => photos.offer ? photo(photos.offer, L, y, FULL, 128) : emptySlot('Photo space: for this service', L, y, FULL, 128)});
       flow(part.A, 'scope');
       add({k: 'sub', gap: 19, h: 21, after: 6, keepNext: true, draw: y => { say(K.MAIN.B, L, y + 14, 'sBold', 13.6, C.sub); doc.rect(L, y + 20, FULL, .7).fill(C.soft); }}); flow(part.B, 'out');
       section('3', K.MAIN.C); flow(part.C, 'fees');
@@ -399,29 +489,41 @@ window.PS_LAYOUT = (() => {
     }
 
     // ---- where everything goes: worked out first, drawn after ----
+    // All page breaks are chosen together, so that the blank space at the foot of the pages is small and even, and what is left goes between the paragraphs.
+    const room = a => a.gap ? a.k === 'h2' || a.k === 'sub' ? a.gap * 1.1 + 4 : a.gap * .85 + 1 : 0;
     function plan(top) {
-      const out = [], gaps = []; let y = top, page = 0;
-      const next = () => { gaps.push(Math.round(BOT - y)); page++; y = TOP; };
-      const extent = (list, at) => { for (const a of list) at += (at > TOP ? a.gap : 0) + a.h + (a.after || 0); return at; };
+      const units = [], H = BOT - TOP;
       for (let i = 0; i < atoms.length;) {
-        if (atoms[i].brk) { if (i < atoms.length - 1 && y > TOP + 1) next(); i++; continue; }
-        let j = i; while (atoms[j].keepNext && j < atoms.length - 1 && !atoms[j + 1].brk) j++;
-        let chunk = atoms.slice(i, j + 1), end = extent(chunk, y);
-        // move a whole table rather than split it, unless that would leave most of a page empty
-        const at = chunk.findIndex((a, k) => a.group && (i + k === 0 || atoms[i + k - 1].group !== a.group));
-        if (at >= 0 && y > TOP + 1) {
-          const g = chunk[at], whole = extent(chunk.slice(0, at), y) + g.gap + g.groupH, fits = extent(chunk.slice(0, at), TOP) + g.gap + g.groupH <= BOT;
-          if (whole > BOT && fits && BOT - y < (BOT - TOP) * .5) end = BOT + 1;
-        }
-        if (end > BOT && y > TOP + 1) next();
-        if (extent(chunk, y) > BOT) chunk = [atoms[i]]; // taller than a page: let it break
-        for (const a of chunk) {
-          if (y > TOP + 1) y += a.gap; else if (a.repeat) { out.push({page, y, draw: a.repeat.draw}); y += a.repeat.h; }
-          out.push({page, y, draw: a.draw, a}); y += a.h + (a.after || 0);
-        }
-        i += chunk.length;
+        let j = i; while (atoms[j].keepNext && j < atoms.length - 1) j++;
+        const chunk = atoms.slice(i, j + 1), h = chunk.reduce((a, x) => a + x.gap + x.h + (x.after || 0), 0) - chunk[0].gap; i = j + 1;
+        if (h > H) chunk.forEach(a => units.push([a])); else units.push(chunk); // taller than a page: it may break
       }
-      return {out, gaps, pages: page + 1, lastY: y};
+      const n = units.length, U = units.map(u => ({h: u.reduce((a, x) => a + x.gap + x.h + (x.after || 0), 0), cap: u.reduce((a, x) => a + room(x) + (x.grow || 0), 0), g: u[0].gap, gc: room(u[0]), rep: u[0].repeat ? u[0].repeat.h : 0, end: u[u.length - 1].after || 0}));
+      const torn = i => { const a = units[i][units[i].length - 1], b = units[i + 1][0]; return b.group && a.group === b.group ? 90 : b.kyc ? 130 : b.note && a.kyc ? 70 : b.clause && a.clause === b.clause ? 24 : a.item && b.item ? 14 : 0; };
+      const best = Array(n + 1).fill(Infinity), from = Array(n + 1).fill(0); best[0] = 0;
+      const spare = (i, j) => { let h = 0, cap = 0; for (let k = i; k <= j; k++) { h += U[k].h; cap += U[k].cap; } if (i) { h += U[i].rep - U[i].g; cap -= U[i].gc; } return {s: BOT - (i ? TOP : top) - h + U[j].end, cap}; };
+      for (let i = 0; i < n; i++) {
+        if (best[i] === Infinity) continue;
+        let h = 0, cap = 0;
+        for (let j = i; j < n; j++) {
+          h += U[j].h; cap += U[j].cap; const s = BOT - (i ? TOP : top) - h + (i ? U[i].g - U[i].rep : 0) + U[j].end, c = cap - (i ? U[i].gc : 0);
+          if (s < 0 && j > i) break;
+          const q = Math.max(0, s), over = Math.max(0, q - c), cost = best[i] + 26 + (s < 0 ? 1000 : 0) + 34 * Math.min(1, q / (c || 1)) ** 2 + (over / 6) ** 2 + (j < n - 1 ? torn(j) : 0);
+          if (cost < best[j + 1]) { best[j + 1] = cost; from[j + 1] = i; }
+        }
+        if (i === 0 && best.every((b, k) => !k || b === Infinity)) { best[1] = 1000; }
+      }
+      const cuts = []; for (let e = n; e > 0; e = from[e]) cuts.unshift([from[e], e - 1]);
+      const out = [], gaps = []; let y = top;
+      cuts.forEach(([i, j], page) => {
+        const {s, cap} = spare(i, j), f = cap > 0 ? Math.min(1, Math.max(0, s) / cap) : 0; y = page ? TOP : top; let first = page > 0;
+        for (const a of units.slice(i, j + 1).flat()) {
+          if (first) { if (a.repeat) { out.push({page, y, draw: a.repeat.draw}); y += a.repeat.h; } } else y += a.gap + room(a) * f;
+          first = false; const e = (a.grow || 0) * f; out.push({page, y, draw: a.draw, a, e}); y += a.h + e + (a.after || 0);
+        }
+        gaps.push(Math.round(BOT - y));
+      });
+      gaps.pop(); return {out, gaps, pages: cuts.length, lastY: y, cost: best[n]};
     }
 
     cover(); profile(); newPage();
@@ -433,23 +535,22 @@ window.PS_LAYOUT = (() => {
     y += 24;
 
     // contents, then the sections
-    const rows = Math.ceil((K.STD.length + 4 + part.X.length) / 2), tocY = y, tocH = 34 + rows * 17.4 + 8;
+    const rows = Math.ceil((K.STD.length + 6 + part.X.length) / 2), tocY = y, tocH = 34 + rows * 17.4 + 8;
     const fit = k => { compose(k); return {...plan(y + tocH), k}; };
-    // Tighten the spacing a little when that avoids a nearly empty last page or a big hole in the middle
-    const flaws = p => (p.pages > 1 && p.lastY - TOP < (BOT - TOP) * .3 ? 300 : 0) + p.gaps.reduce((a, g) => a + Math.max(0, g - 120), 0) + (1 - p.k) * 700;
-    let best = fit(1);
-    for (const k of [.96, .92, .88]) { if (flaws(best) <= (1 - k) * 700) break; const p = fit(k); if (flaws(p) < flaws(best)) best = p; }
+    // The type may be a touch smaller or larger where that fills the pages better
+    let best = null; for (const k of [1, 1.02, 1.04, 1.06, 1.08, 1.1, .98, .96, .94, .92]) { if (best && best.cost < best.pages * 38) break; const p = fit(k); p.cost += (k - 1) ** 2 * 3600; if (!best || p.cost < best.cost - .5) best = p; }
     if (squeeze !== best.k) compose(best.k), Object.assign(best, plan(y + tocH));
     {
       const cw = (FULL - 24 - 34) / 2; doc.rect(L, tocY, FULL, tocH - 8).fill('#f3f7fb'); doc.rect(L, tocY, 3, tocH - 8).fill(C.teal); say('Contents', L + 14, tocY + 19, 'sBold', 12.4, C.title);
-      best.out.filter(o => o.a && o.a.k === 'h2').forEach((o, i) => {
+      [...best.out.filter(o => o.a && o.a.k === 'h2'), {page: best.pages, a: {label: GLOBAL.label, dest: 'world'}}, {page: best.pages + 1, a: {label: LEADERS.label, dest: 'leaders'}}].forEach((o, i) => {
         const x = L + 14 + Math.floor(i / rows) * (cw + 32), by = tocY + 39 + (i % rows) * 17.4, pg = String(o.page + 3), pw = width(pg, 'sBold', 10.4), nw = o.a.num ? 20 : 0;
         if (nw) say(o.a.num + '.', x, by, 'sBold', 10.4, C.teal); const tw = say(o.a.label, x + nw, by, 'sReg', 10.4, C.ink); say(pg, x + cw, by, 'sBold', 10.4, C.title, {right: true});
         doc.save().lineWidth(.7).strokeColor(C.soft).dash(.7, {space: 2.6}).moveTo(x + nw + tw + 6, by - 1.5).lineTo(x + cw - pw - 6, by - 1.5).stroke().undash().restore();
         doc.goTo(x, by - 11, cw, 15, o.a.dest);
       });
     }
-    let on = 0; for (const o of best.out) { while (on < o.page) { newPage(); on++; } o.draw(o.y); }
+    let on = 0; for (const o of best.out) { while (on < o.page) { newPage(); on++; } o.draw(o.y, o.e); }
+    world(); leadership();
     const {gaps, lastY} = best;
     const {count: pages} = doc.bufferedPageRange();
     for (let p = 0; p < pages; p++) { doc.switchToPage(p); const w = say(String(pages), R, 769.5, 'sBold', 10, C.ink, {right: true}), w2 = say(' of ', R - w, 769.5, 'sReg', 10, C.ink, {right: true}), w3 = say(String(p + 1), R - w - w2, 769.5, 'sBold', 10, C.ink, {right: true}); say('Page ', R - w - w2 - w3, 769.5, 'sReg', 10, C.ink, {right: true});

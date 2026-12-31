@@ -55,7 +55,7 @@ window.PS_TEMPLATE = (() => {
       'This Agreement and any subsequent addenda or statutory filings may be executed in counterparts and by electronic signature (including DocuSign or Adobe Sign), which shall be deemed legally valid, binding, and enforceable.']}];
   const END = {head: 'Acceptance', text: 'By signing below, the Client confirms that they have reviewed this Agreement in full—including the Client details in Section 1, the selected Scope & Deliverables in Section 2, the Fees and Payment Terms in Section 3, and all Terms & Conditions in Sections 4 through 13—and agrees to be legally bound by its terms.',
     us: 'Radiantbiz Corporate Service Provider (DIFC) Limited', them: 'For and on behalf of Client', sign: 'Authorized Signatory:', date: 'Date:', name: '[Full Legal Name of Individual or Corporate Client]', when: '[DD Month YYYY]'};
-  const MAIN = {A: 'a) Scope & Deliverables', B: 'b) Explicit Exclusions', C: 'Fees and Payment Terms'}, EDIT = {A: '2. a) Scope & Deliverables', B: '2. b) Explicit Exclusions', C: '3. Fees and Payment Terms'};
+  const MAIN = {A: 'Scope & Deliverables', B: 'b) Explicit Exclusions', C: 'Fees and Payment Terms'}, EDIT = {A: '2. Scope & Deliverables', B: '2. b) Explicit Exclusions', C: '3. Fees and Payment Terms'};
   const BLANK = {A: '[Scope and deliverables to be completed]', B: '[Exclusions to be completed]', C: '[Fees to be completed]', D: '[Payment terms to be completed]'}, GAP = {A: 'scope of services', B: 'exclusions', C: 'fees', D: 'payment terms'};
 
   const norm = s => s.toLowerCase().replace(/[‘’]/g, "'").replace(/&/g, 'and').replace(/[^a-z0-9%]+/g, ' ').trim();
@@ -64,13 +64,13 @@ window.PS_TEMPLATE = (() => {
   const STDHEAD = STD.map(s => norm(s.head)).concat('acceptance', norm(TITLE), 'proposal addressed to');
 
   // ---- text that already holds the standard wording: it is taken out before sorting, before the AI and before the comparison ----
-  const JOIN = [/(?:2\s*[.)]\s*)?a\)\s*Scope (?:&|and) Deliverables/, /b\)\s*Explicit Exclusions/, /3\.\s*Fees and Payment Terms/, ...STD.map(s => new RegExp(s.n + '\\.\\s*' + s.head.replace(/[ ,]+/g, x => (x.includes(',') ? ',' : '') + '\\s+')))];
+  const JOIN = [/(?:(?:2\s*[.)]\s*)?a\)|\b2\s*\.)\s*Scope (?:&|and) Deliverables/, /b\)\s*Explicit Exclusions/, /3\.\s*Fees and Payment Terms/, ...STD.map(s => new RegExp(s.n + '\\.\\s*' + s.head.replace(/[ ,]+/g, x => (x.includes(',') ? ',' : '') + '\\s+')))];
   const apart = t => JOIN.reduce((s, re) => s.replace(new RegExp('[ \\t]*(' + re.source + ')[ \\t]*', 'g'), (m, h) => '\n' + h.replace(/\s+/g, ' ') + '\n'), t); // headings that run together in a plain-text mail
   const holds = t => STD.filter(s => FIXED && norm(t).includes(norm(typeof s.body[0] === 'string' ? s.body[0] : s.body[0].b + s.body[0].t))).length;
   // The filled-in template itself: cut at its own headings. What stands under 2 and 3 is the client's part, the rest is compared with the fixed wording
   function pieces(t) {
     t = apart(t.replace(/\r\n?/g, '\n').replace(/^\s*#+\s*/gm, '').replace(/^\s*[-•]\s*$/gm, '').replace(/^\s*(?:[-•]\s*)?[☐□]\s*/gm, '- ')).replace(/^[ \t]*Acceptance[ \t]*$/m, '\nAcceptance\n');
-    const marks = [['1', /^.*Proposal Addressed To.*$/m], ['A', /^.*a\)\s*Scope (?:&|and) Deliverables.*$/m], ['B', /^.*b\)\s*Explicit Exclusions.*$/m], ['C', /^.*3\.\s*Fees and Payment Terms.*$/m], ...STD.map(x => [x.n, new RegExp(`^[ \\t]*${x.n}\\.\\s*${x.head.replace(/[ ,]+/g, '[ ,]+')}[ \\t]*$`, 'm')]), ['end', /^Acceptance$/m]], o = {top: ''};
+    const marks = [['1', /^.*Proposal Addressed To.*$/m], ['A', /^.*(?:a\)|\b2\s*\.)\s*Scope (?:&|and) Deliverables.*$/m], ['B', /^.*b\)\s*Explicit Exclusions.*$/m], ['C', /^.*3\.\s*Fees and Payment Terms.*$/m], ...STD.map(x => [x.n, new RegExp(`^[ \\t]*${x.n}\\.\\s*${x.head.replace(/[ ,]+/g, '[ ,]+')}[ \\t]*$`, 'm')]), ['end', /^Acceptance$/m]], o = {top: ''};
     let at = 0, k = 'top';
     for (const [n, re] of marks) { const m = re.exec(t.slice(at)); if (!m) continue; o[k] = t.slice(at, at + m.index); at += m.index + m[0].length; k = n; }
     o[k] = t.slice(at); return o;

@@ -5,7 +5,7 @@
   const P = window.PS_PARSE, Z = window.PS_TIDY, K = window.PS_TEMPLATE, old = {sort: Z.sort, fromAi: Z.fromAi, compare: Z.compare, toText: Z.toText, arrange: K.arrange, read: K.read, parts: K.parts, forAi: K.forAi};
   const T = b => P.text(b.runs || []).trim(), FIRST = K.STD.length + 4, norm = s => s.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9%]+/g, ' ').trim();
   const NUM = /^[\s#*]*(?:(?:point|clause|section|article|item)\s+)?(\d{1,2})\s*(?:[.):]|\s[-–—])[\s*]*(\S.*)$/i, WORD = /^[\s#*•-]*(?:(?:extra|additional|new|added|another)\s+(?:point|clause|section|term|heading)|(?:please )?add (?:a |an |one )?(?:(?:extra|additional|new|\d+(?:th|st|nd|rd))\s+)?(?:point|clause|section))\s*(?:no\.?\s*)?\d*\s*[:–—-]\s*(\S.*)$/i;
-  const STDS = [['1', K.ONE.head], ['2', K.MAIN.A], ['3', K.MAIN.C], ...K.STD.map(s => [s.n, s.head])].map(([n, t]) => [n, t, norm(t)]), std = t => STDS.find(x => x[2] === norm(t)), DETAIL = /^\W*(?:client(?: name)?|customer|company|e-?mail(?: address)?|phone|mobile|address|date|ref(?:erence)?(?: no\.?)?|valid(?:ity| until)?|consultant|prepared (?:by|for)|full name)\s*[:=]/i;
+  const STDS = [['1', K.ONE.head], ['2', K.MAIN.A], ['2', 'a) ' + K.MAIN.A], ['3', K.MAIN.C], ...K.STD.map(s => [s.n, s.head])].map(([n, t]) => [n, t, norm(t)]), std = t => STDS.find(x => x[2] === norm(t)), DETAIL = /^\W*(?:client(?: name)?|customer|company|e-?mail(?: address)?|phone|mobile|address|date|ref(?:erence)?(?: no\.?)?|valid(?:ity| until)?|consultant|prepared (?:by|for)|full name)\s*[:=]/i;
   const END = t => /^\W*(?:acceptance|signatures?)\W*$/i.test(t) || norm(t).startsWith(norm(K.END.text).slice(0, 60)), cap = t => t.replace(/^[a-z]/, c => c.toUpperCase());
   const head = t => t.replace(/\*\*|__/g, '').replace(/[\s:.–—-]+$/, '').trim(), title = t => !/[.!?;,]$/.test(t) && t.split(/\s+/).length < 11 && t.length < 90;
   // "Insurance: The Client keeps…", "Insurance. The Client keeps…", "Insurance" or a whole sentence -> heading and first words
@@ -53,7 +53,7 @@
   const own = new Map(), headless = t => t.replace(/^\W*engagement agreement\W*$/gim, '').replace(/\b(prepared for) \((client)\)/i, 'Client name').replace(/^\W*prepared by \(consultant\)\s*:.*radiantbiz.*(?:\n(?!\s*\n).*)*$/im, '').replace(/^\W*classification\s*:.*$/im, '').replace(/^(\W*subject\s*:\s*)engagement agreement\s*[-–—:]\s*/im, '$1'); // the title lines of the agreement itself
   function agreement(src) { // -> null, or {top, A, B, C, cut, points}
     if (own.has(src)) return own.get(src); let o = null; const t = src.replace(/\r\n?/g, '\n');
-    if (K.holds(t) > 3 && !/a\)\s*Scope (?:&|and) Deliverables/i.test(t)) {
+    if (K.holds(t) > 3 && !/(?:a\)|\b2\s*\.)\s*Scope (?:&|and) Deliverables/i.test(t)) {
       const secs = [{n: 0, head: '', lines: []}]; for (const l of t.split('\n').map(STAR)) { const m = NUM.exec(l.trim()), last = secs.at(-1).n; if (m && +m[1] === last + 1 && title(m[2].trim()) && !/^\s*[-•]/.test(l)) secs.push({n: +m[1], head: head(m[2]), lines: []}); else if (secs.length > 1 && END(l.trim())) { secs.push({n: 99, head: 'Acceptance', lines: []}); break; } else secs.at(-1).lines.push(l); }
       if (secs.length > 6) {
         o = {top: headless(secs[0].lines.join('\n')), A: [], B: [], C: [], cut: [], points: []}; const to = (list, name, body) => list.push(...(name ? [{k: 'h3', runs: [{t: name}]}] : []), ...body);

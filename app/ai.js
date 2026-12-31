@@ -25,6 +25,10 @@
       const blocks = (Array.isArray(x.blocks) ? x.blocks : []).filter(Boolean).map(b => b.type === 'table' && Array.isArray(b.columns) ? table(b) : b.type === 'list' && Array.isArray(b.items) ? {...b, items: b.items.map(x => up(plain(x, src)))} : b);
       if (was) was.blocks.push(...blocks); else out.push({...x, kind, heading: Z.HEAD[kind] || up(x.heading), blocks});
     }
+    // times that the timeline gives are not told again in the overview: the sentence goes, or its end ("…, with registration in 3 weeks")
+    { const has = new Set(stems(words(out.filter(y => y.kind === 'timeline')))), TIME = /\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten|twelve)(\s*(-|–|to)\s*\w+)?\s+(working |business )?(days?|weeks?|months?)\b/i, FILL = new Set(stems('process expected expect take takes taking about approximately around within over complete completed completion overall timeline timeframe estimated aim targeted target planned plan should whole work period time total all setup'));
+      const told = t => TIME.test(t) && stems(t).every(w => has.has(w) || FILL.has(w)), trim = x => { if (!TIME.test(x)) return x; if (told(x)) return ''; for (const m of x.matchAll(/,?\s+(?=(?:with|within|in|over|taking|and)\s)|,\s+/gi)) if (m.index > 25 && TIME.test(x.slice(m.index + m[0].length).replace(/^and\s+/i, '').split(/,|\sand\s/)[0]) && told(x.slice(m.index))) return x.slice(0, m.index).replace(/[\s,;]+(and)?$/, '') + '.'; return x; };
+      if (has.size) for (const y of out) if (y.kind === 'summary') y.blocks = y.blocks.map(b => b.type === 'paragraph' ? {...b, text: s(b.text).split(/(?<=[.!?])\s+/).map(trim).filter(Boolean).join(' ')} : b).filter(b => b.type !== 'paragraph' || s(b.text)); }
     // a section that only repeats others: deliverables that are the scope again, needs that are the summary again
     const drop = (kind, others) => { const i = out.findIndex(y => y.kind === kind); if (i < 0) return; const has = new Set(stems(words(out.filter((y, j) => j !== i && (!others || others.includes(y.kind)))))), w = stems(words(out[i])); if (w.every(q => has.has(q))) out.splice(i, 1); };
     drop('needs', ['summary']);

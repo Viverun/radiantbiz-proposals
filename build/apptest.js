@@ -22,11 +22,11 @@ async function open({claude,storage={},mode='multi',http,query=''}={}){
 if(require.main!==module)module.exports={open};else (async()=>{
   const mode=process.env.SINGLE?'single':'multi';
   let a=await open({mode});
-  console.log('sample',a.$('count').textContent,a.sheets(),a.checks(),a.errs);assert(a.sheets()===7&&a.$('editor').innerHTML===''&&a.$('notice').hidden&&a.$('sampleNote').hidden&&!a.$('f-client').value&&a.$('f-date').value);
-  a.w.document.querySelector('[data-load=full]').onclick();await a.settle();assert(a.sheets()===9&&!a.checks().length&&!a.w.localStorage.mem.get('ps-draft-3'));
-  assert(!a.$('sampleNote').hidden);for(const [k,n] of [['short',7],['blank',7],['full',9]]){a.w.document.querySelector('[data-load='+k+']').onclick();await a.settle();console.log(k,a.sheets(),a.$('notice').textContent,a.checks());assert(a.sheets()===n)}
+  console.log('sample',a.$('count').textContent,a.sheets(),a.checks(),a.errs);assert(a.sheets()===9&&a.$('editor').innerHTML===''&&a.$('notice').hidden&&a.$('sampleNote').hidden&&!a.$('f-client').value&&a.$('f-date').value);
+  a.w.document.querySelector('[data-load=full]').onclick();await a.settle();assert(a.sheets()===11&&!a.checks().length&&!a.w.localStorage.mem.get('ps-draft-3'));
+  assert(!a.$('sampleNote').hidden);for(const [k,n] of [['short',9],['blank',9],['full',11]]){a.w.document.querySelector('[data-load='+k+']').onclick();await a.settle();console.log(k,a.sheets(),a.$('notice').textContent,a.checks());assert(a.sheets()===n)}
   a.$('new').onclick();await a.settle();console.log('new',a.$('count').textContent,a.checks(),a.$('f-consultant').value,a.$('f-client').value,a.$('o-slots').checked);assert(a.$('f-client').value==='');
-  a.$('notice').querySelector('button').onclick();await a.settle();console.log('undo',a.$('count').textContent,a.$('f-client').value);assert(a.sheets()===9);
+  a.$('notice').querySelector('button').onclick();await a.settle();console.log('undo',a.$('count').textContent,a.$('f-client').value);assert(a.sheets()===11);
   a.$('new').onclick();await a.settle();
   a.paste(fs.readFileSync(__dirname+'/../t/word.html','utf8'));await a.settle();
   console.log('paste',a.$('notice').textContent,'|',a.$('count').textContent,a.$('f-title').value,'|',a.$('f-valid').value,a.checks());assert(a.$('f-client').value==='Mr. Omar Siddiq');

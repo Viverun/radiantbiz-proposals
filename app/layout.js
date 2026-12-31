@@ -23,7 +23,7 @@ window.PS_LAYOUT = (() => {
   const bin = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
   const LONG = d => { if (!d) return ''; const [y, m, x] = d.split('-').map(Number), n = P.MONTHS[m - 1]; return `${String(x).padStart(2, '0')} ${n[0].toUpperCase()}${n.slice(1)} ${y}`; };
 
-  async function build({fields: f, blocks, photos = {}, slots = false}) {
+  async function build({fields: f, blocks, photos = {}, slots = false, final = false}) {
     const K = window.PS_TEMPLATE, subject = K.subject(f), part = K.parts(blocks);
     fonts = fonts || Object.fromEntries(Object.entries(window.PS_FONTS).map(([k, v]) => [k, bin(v)]));
         const doc = new PDFDocument({size: [W, H], margin: 0, autoFirstPage: false, bufferPages: true, lang: 'en', displayTitle: true, pdfVersion: '1.7',
@@ -175,7 +175,8 @@ window.PS_LAYOUT = (() => {
       rows.forEach(([a, b, no], i) => { const ry = y - 14 + i * 44; doc.rect(rx, ry, rw, .7).fill(C.soft); say(a, rx, ry + 15, 'sReg', 10.4, C.teal); if (no) gapNote(b, rx, ry + 20, 11); else small(b, rx, ry + 31, rw, 13, C.title, 'sBold'); });
     }
     // what the notes did not give: always marked, never guessed
-    function gapNote(t, x, y, size = S, w = 0) { const tw = w || width(clean(t), 'sBold', size) + 12, h = size * 1.62; doc.save().rect(x, y, tw, h).fill(C.gapbg); doc.lineWidth(.7).strokeColor(C.gapline).dash(2.2, {space: 1.8}).rect(x, y, tw, h).stroke().undash().restore(); say(t, x + 6, y + size * 1.14, 'sBold', size, C.gap); return h; }
+    // The PDF that is saved says so in plain words, without brackets
+    function gapNote(t, x, y, size = S, w = 0) { if (final) { say('To be confirmed', w ? x : x + 2, y + size * 1.14, 'sIt', Math.min(size, 12), C.note); return size * 1.62; } const tw = w || width(clean(t), 'sBold', size) + 12, h = size * 1.62; doc.save().rect(x, y, tw, h).fill(C.gapbg); doc.lineWidth(.7).strokeColor(C.gapline).dash(2.2, {space: 1.8}).rect(x, y, tw, h).stroke().undash().restore(); say(t, x + 6, y + size * 1.14, 'sBold', size, C.gap); return h; }
 
     // ---- one page about RadiantBiz ----
     function profile() {
@@ -308,7 +309,7 @@ window.PS_LAYOUT = (() => {
         if (b.k !== 'li') counters.length = 0;
         const t = b.runs ? plain(b) : '', colon = /:$/.test(t);
         if (b.k === 'h3') { if (style === 'scope') inScope = !PLAINLIST.has(t); textAtoms(wrap([{t}], FULL, 12, 'sBold'), {gap: prev === 'h2' ? 0 : 13, size: 12, lead: 15.4, color: C.sub, keep: true, justify: false}); atoms[atoms.length - 1].after = 3; }
-        else if (b.k === 'p' && K.blank(b)) add({gap: /^h/.test(prev) ? 2 : 9, h: 22, after: 3, draw: y => gapNote(t, L, y + 1, 11.4, FULL)});
+        else if (b.k === 'p' && K.blank(b)) add({gap: /^h/.test(prev) ? 2 : 9, h: 22, after: 3, draw: y => final ? say({[K.BLANK.C]: 'Fees: to be confirmed', [K.BLANK.D]: 'Payment terms: to be confirmed'}[t] || 'To be confirmed', L, y + 13, 'sIt', S, C.note) : gapNote(t, L, y + 1, 11.4, FULL)});
         else if (b.k === 'p' && b.runs.every(r => r.b || !r.t.trim()) && t.length < 90 && !/[.;,]$/.test(t)) { textAtoms(wrap([{t}], FULL, S, 'sBold'), {gap: /^h/.test(prev) ? 0 : 9, color: C.sub3, keep: true, justify: false}); atoms[atoms.length - 1].after = 1.5; prev = 'h4'; continue; }
         else if (b.k === 'p') {
           const note = /^\s*(\*|note\b|\(\*)/i.test(t) && b.runs.every(r => r.i || r.b || r.t.length < 3);
@@ -362,7 +363,7 @@ window.PS_LAYOUT = (() => {
         doc.rect(x, y, cw, h).fill(C.white); doc.rect(x, y, cw, 36).fill(C.tint); doc.lineWidth(.7).strokeColor(C.grid).rect(x, y, cw, h).stroke(); doc.rect(x, y, cw, 2.4).fill(i ? C.sub3 : C.teal);
         hl.forEach((l, j) => drawLine(l, a, y + (hl.length > 1 ? 16.5 : 22.5) + j * 12.4, 10.4, C.title));
         if (!i) { const w = say(E.sign + ' ', a, y + 98, 'sReg', 10.4, C.ink); rule(a + w, y + 99.5); const w2 = say(E.date + ' ', a, y + 136, 'sReg', 10.4, C.ink); rule(a + w2, y + 137.5); }
-        else { if (name) small(name, a, y + 56, cw - 24, 11.4, C.title, 'sBold'); else gapNote(E.name, a, y + 44, 8.6); rule(a, y + 99.5); const w = say(E.date + ' ', a, y + 136, 'sReg', 10.4, C.ink); rule(a + w, y + 137.5); say(E.when, b, y + 134.5, 'sReg', 8.6, '#98a5b5', {right: true}); }
+        else { if (name) small(name, a, y + 56, cw - 24, 11.4, C.title, 'sBold'); else if (!final) gapNote(E.name, a, y + 44, 8.6); rule(a, y + 99.5); const w = say(E.date + ' ', a, y + 136, 'sReg', 10.4, C.ink); rule(a + w, y + 137.5); say(E.when, b, y + 134.5, 'sReg', 8.6, '#98a5b5', {right: true}); }
       })});
     }
     function addressed() { // section 1
@@ -421,7 +422,7 @@ window.PS_LAYOUT = (() => {
     let y = TOP + 6;
     const tl = wrap([{t: K.TITLE}], FULL, 19, 'sBold'); tl.forEach((l, i) => drawLine(l, L, y + 16 + i * 24, 19, C.title));
     y += tl.length * 24 + 6;
-    const rx = L + say('Reference No.: ', L, y + 10, 'sReg', 11, C.note); let ex = rx; if (f.ref) ex += say(f.ref, rx, y + 10, 'sBold', 11, C.ink); else { gapNote('[ENG-YYYY-XXXX]', rx, y - 2.6, 10); ex += width('[ENG-YYYY-XXXX]', 'sBold', 10) + 12; }
+    const rx = L + say('Reference No.: ', L, y + 10, 'sReg', 11, C.note); let ex = rx; if (f.ref) ex += say(f.ref, rx, y + 10, 'sBold', 11, C.ink); else { gapNote('[ENG-YYYY-XXXX]', rx, y - 2.6, 10); ex += final ? width('To be confirmed', 'sIt', 10) + 4 : width('[ENG-YYYY-XXXX]', 'sBold', 10) + 12; }
     ex += say('  |  Date: ', ex, y + 10, 'sReg', 11, C.note); if (f.date) say(LONG(f.date), ex, y + 10, 'sBold', 11, C.ink); else gapNote('[DD Month YYYY]', ex, y - 2.6, 10);
     y += 24;
 

@@ -163,7 +163,30 @@ window.PS_TEMPLATE = (() => {
     return out.map(t => ({...b, runs: [{t}]}));
   }
   // Sorted sections (or the sections of a full document) into 2 a), 2 b) and 3. What the standard sections already cover is taken out and listed
+  // Short notes often name the service in the opening line only, or in the fee lines. Those words are the scope; nothing is added to them
+  const ABOUT = /^(i|he|she|they|you|your|his|her|their|the (client|company|family|group)|client|mr|mrs|ms|dr|wants?|needs?|looking|based|runs?|owns?|has|have|is|currently|at the moment|background)\b/i, WISH = /\b(wants?|needs?|would like|is looking|are looking|plans? to|runs an?|owns|based in|asked)\b/i;
+  const FEEHEAD = /^(the |our )?(fees?|price|cost|retainer|success fee|commission)\b/i, LATER = /\b(free|replace\w*|guarantee\w*|refund\w*)\b/i;
+  function settle(blocks) {
+    const secs = []; for (const b of blocks) if (b.k === 'h2') secs.push({h: b, kind: Z.headKind(plainHead(T(b))) || (part(T(b)) ? 'done' : 'own'), body: []}); else { if (!secs.length) secs.push({h: null, kind: 'summary', body: []}); secs.at(-1).body.push(b); }
+    const get = k => secs.find(s => s.kind === k), make = k => get(k) || (secs.push({h: h('h2', Z.HEAD[k]), kind: k, body: []}), secs.at(-1));
+    if (secs.some(s => s.kind === 'done')) return blocks;
+    const move = (from, to, test) => { const s = get(from); if (!s) return; const out = []; s.body = s.body.flatMap(b => { if (!/^(p|li)$/.test(b.k)) return [b]; if (b.runs.length > 1) return [b]; const ss = T(b).split(/(?<=[.!?])\s+(?=[A-Z])/), go = ss.filter(test); if (!go.length) return [b]; const stay = ss.filter(x => !test(x)); out.push({...b, runs: [{t: go.join(' ')}]}); return stay.length ? [{...b, runs: [{t: stay.join(' ')}]}] : []; }); if (out.length) make(to).body.push(...out); };
+    move('summary', 'fees', x => FEEHEAD.test(x) && /\d\s*%|\d{3}/.test(x)); move('timeline', 'terms', x => LATER.test(x));
+    // a list of services that follows the line about the time belongs to the scope
+    { const t = get('timeline'), job = b => b.k === 'li' && !/\b(days?|weeks?|months?|years?|phase|step|stage|dates?|deadline|immediately|(before|after|by|until|from|on) )\b/i.test(T(b)); if (t && t.body.filter(job).length > 2) { const go = t.body.filter(job); t.body = t.body.filter(b => !job(b)); make('scope').body.push(...go); } }
+    if (!['scope', 'deliverables', 'own'].some(k => get(k) && get(k).body.length)) {
+      move('summary', 'scope', x => !ABOUT.test(x) && !WISH.test(x) || /^we (will |can |do|define|prepare|provide|offer|handle|manage|file|act)\b/i.test(x));
+      const s = get('scope'), fee = get('fees');
+      if (!(s && s.body.length) && fee) { const names = fee.body.filter(b => b.k === 'table').flatMap(b => b.rows.slice(1)).filter(r => r.length > 1).map(r => P.text(r[0].runs).trim()).filter(t => t && !/\b(total|vat|tax|discount|deposit|advance|retainer)\b/i.test(t) && !/^(fees?|item|amount|price|cost|monthly|yearly|annual)$/i.test(t)); if (names.length) make('scope').body.push(...names.map(t => ({k: 'li', lvl: 0, runs: [{t}]}))); }
+    }
+    { const a = get('summary'), b = get('needs'); if (a && b && b.body.length && a.body.length && a.body.every(x => /^based in\b/i.test(T(x)))) b.body.unshift(...a.body.splice(0)); }
+    // one line that lists what is not included becomes a list
+    const ex = get('exclusions'); if (ex) ex.body = ex.body.flatMap(b => { if (b.k !== 'p') return [b]; const t = T(b).replace(/^(not included|excluded|excluding|exclusions?)\s*[:–-]\s*/i, '').replace(/\.$/, ''), xs = t.split(/\s*[,;]\s+(?:and\s+)?/); return /[.!?]\s/.test(t) || xs.some(x => x.split(/\s+/).length > 6 || /^(he|she|they|we|you|it|this|that|which|who|but|so|as|because)\b/i.test(x)) && xs.length > 1 || xs.length > 1 && /\b(in|for|from|with|to)\b/i.test(xs[0]) ? [b] : xs.filter(Boolean).map(x => ({k: 'li', lvl: 0, runs: [{t: cap(x)}]})); });
+    const out = secs.filter(s => s.body.length); const i = out.findIndex(s => s.kind === 'scope'), j = Math.max(out.findIndex(s => s.kind === 'summary'), out.findIndex(s => s.kind === 'needs')); if (i > j + 1) out.splice(j + 1, 0, out.splice(i, 1)[0]);
+    return out.flatMap(s => s.h ? [s.h, ...s.body] : s.body);
+  }
   function arrange(blocks) {
+    blocks = settle(blocks);
     const A = [], B = [], C = {fees: [], optional: [], payment: [], valid: [], other: []}, cut = [], secs = []; let cur = null;
     const drop = (n, bs) => { const left = bs.filter(b => !(b.k === 'table' ? same(asText([b])) : same(T(b)) || STDHEAD.includes(norm(plainHead(T(b)))))), t = asText(left).replace(/[☐□]\s*/g, '').trim(); if (t && !/^[_\s:]*$/.test(t) && !(n === '14' && !/\d/.test(t))) cut.push({n, name: NAME(n), text: t, blocks: left}); };
     for (const b of blocks) {

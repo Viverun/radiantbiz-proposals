@@ -1,0 +1,7 @@
+Client: Omar Test, omar@test.example
+Payroll and HR support for 12 staff
+Setup 3,000 AED one-time
+Payroll processing 1,200 AED per month
+Total 4,200 AED
+Not included: recruitment
+Payment: monthly by bank transfer

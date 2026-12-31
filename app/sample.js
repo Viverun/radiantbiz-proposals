@@ -51,7 +51,7 @@ s('Payment terms') + p(`Professional fees are due on signing. The licence renewa
     f: {title: '', client: '', position: '', company: '', email: '', phone: '', address: '', consultant: '', role: '', ref: '', date: d.date, valid: ''},
     html: h('A') + s('Overview') + p('[What the client wants, in one or two sentences]') + s('Services included') + ul('[Service]', '[Service]', '[Service]') + s('Timeline') + table(bold('Step', 'Time'), row('[Step]', '[Weeks]'), row('[Step]', '[Weeks]')) +
 h('B') + ul('[Exclusion]', '[Exclusion]') +
-h('C') + s('Fee schedule') + table(bold('Cost component', 'Frequency', 'Amount (USD)', 'Notes'), group('Professional fees', 4), row('[Service]', 'One-time', '$0', '[Note]'), row('[Service]', 'Annual', '$0', '[Note]'), bold('Subtotal - Professional fees', '', '$0', ''), group('Authority costs', 4), row('[Fee]', 'One-time', '$0', '[Note]'), bold('Subtotal - Authority costs', '', '$0', ''), row('<b>Total</b>', '', '<b>$0</b>', '<i>Before tax</i>')) + s('Payment terms') + p('[Payment terms]')
+h('C') + s('Fee schedule') + table(bold('Cost component', 'Frequency', 'Amount (USD)', 'Notes'), group('Professional fees', 4), row('[Service]', 'One-time', '$0', '[Note]'), row('[Service]', 'Annual', '$0', '[Note]'), bold('Subtotal - Professional fees', '', '$0', ''), group('Authority costs', 4), row('[Fee]', 'One-time', '$0', '[Note]'), bold('Subtotal - Authority costs', '', '$0', ''), row('<b>Total, first year</b>', '', '<b>$0</b>', '<i>Before tax</i>')) + s('Payment terms') + p('[Payment terms]')
   });
   return {full, short, blank};
 })();

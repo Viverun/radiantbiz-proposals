@@ -6,7 +6,7 @@
   const inside = (t, has) => { const w = stems(t); return w.length ? w.filter(x => has.has(x)).length / w.length : 0; };
   const words = o => typeof o === 'string' ? o : Array.isArray(o) ? o.map(words).join('\n') : o && typeof o === 'object' ? Object.entries(o).filter(([k]) => !/^(kind|heading|type|style|numbered|columns)$/.test(k)).map(x => words(x[1])).join('\n') : '';
   const CUR = 'USD|AED|EUR|GBP|INR|SAR', head = t => { t = up(t); if (new RegExp(`^(${CUR})$`).test(t)) return `Amount (${t})`; const m = new RegExp(`^(amount|price|fee|cost)s?\\W*(${CUR})\\)?$`, 'i').exec(t); return m ? `${up(m[1].toLowerCase())} (${m[2].toUpperCase()})` : /^frequency\s*(\/|and|or)\s*notes?$/i.test(t) ? 'Notes' : t; };
-  const thousands = n => String(n).replace(/\B(?=(\d{3})+$)/g, ','), entry = (t, i, col) => { t = s(t); const m = i && new RegExp(`\\((${CUR})\\)`, 'i').exec(head(col)); if (m) t = t.replace(new RegExp(`\\s*\\b${m[1]}\\b\\s*`, 'gi'), ' ').trim().replace(/^(\D*)(\d{4,})(?![\d.,])/, (_, x, n) => x + thousands(n)); return i && new RegExp('amount|price|fee|cost|' + CUR, 'i').test(col) && /^(\d{4,}|\d+k)$/i.test(t) ? thousands(/k$/i.test(t) ? parseInt(t) * 1e3 : t) : /^(one[ -](time|off)|once)$/i.test(t) ? 'One-time' : up(t); };
+  const thousands = n => String(n).replace(/\B(?=(\d{3})+$)/g, ','), entry = (t, i, col) => { t = s(t); const m = i && new RegExp(`\\((${CUR})\\)`, 'i').exec(head(col)); if (m) t = t.replace(new RegExp(`\\s*\\b${m[1]}\\b\\s*`, 'gi'), ' ').trim().replace(/^(\D*)(\d{4,})(?![\d.,])/, (_, x, n) => x + thousands(n)); return i && new RegExp('amount|price|fee|cost|' + CUR, 'i').test(col) && /^(\d{4,}|\d+k)$/i.test(t) ? thousands(/k$/i.test(t) ? parseInt(t) * 1e3 : t) : /^(one[ -](time|off)|once)$/i.test(t) ? 'One-time' : /^(a|an|each|every) (year|month|quarter)$/i.test(t) ? 'Per ' + t.split(' ')[1].toLowerCase() : up(t); };
   // "1100 usd" is written "1,100 USD", and place names get their capitals
   const neat = o => typeof o === 'string' ? o.replace(new RegExp(`\\b(\\d{4,})(?= ?(${CUR})\\b)`, 'gi'), thousands).replace(new RegExp(`(\\d ?)(${CUR})\\b|\\b(${CUR})(?= ?\\d)`, 'gi'), x => x.toUpperCase()).replace(/(?<![@.\w-])(dubai|abu dhabi|sharjah|uae|difc|adgm)(?![@\w-]|\.\w)/g, x => x.length < 5 ? x.toUpperCase() : caps(x[0].toUpperCase() + x.slice(1))) : Array.isArray(o) ? o.map(neat) : o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, /^(kind|type|style)$/.test(k) ? v : neat(v)])) : o;
   function table(b) {
@@ -15,8 +15,9 @@
     const use = b.columns.map((_, i) => i).filter(i => !i || rows.some(r => r.style !== 'group' && s(r.cells[i]))); // no empty columns
     return {...b, columns: use.map(i => head(b.columns[i])), rows: rows.map(r => ({...r, cells: r.style === 'group' ? r.cells : use.map(i => entry(r.cells[i], i, b.columns[i]))}))};
   }
+  // The words before the colon stay when the notes themselves say them right before the rest ("Replacement search free within 3 months").
   // a label that the AI put before a sentence of the notes ("Invoices: Invoices are due within 14 days") goes again. A label that names a legal clause stays, as it says where the sentence belongs
-  const plain = (t, src) => { const m = /^([^:.]{2,40}):\s+(.+)$/s.exec(s(t)); if (!m || src.toLowerCase().includes(m[1].toLowerCase() + ':') || /terminat|notice|confiden|liab|guarant|govern|dispute|majeure|privacy|protection/i.test(m[1])) return t; const a = bare(m[1]), b = bare(m[2]); return b.split(' ').length > 3 && (` ${bare(src)} `.includes(` ${b} `) || b.startsWith(a + ' ')) ? m[2] : t; };
+  const plain = (t, src) => { const m = /^([^:.]{2,40}):\s+(.+)$/s.exec(s(t)); if (!m || src.toLowerCase().includes(m[1].toLowerCase() + ':') || /terminat|notice|confiden|liab|guarant|govern|dispute|majeure|privacy|protection/i.test(m[1])) return t; const a = bare(m[1]), b = bare(m[2]); return b.split(' ').length > 3 && !(` ${bare(src)} `.includes(` ${a} ${b} `)) && (` ${bare(src)} `.includes(` ${b} `) || b.startsWith(a + ' ')) ? m[2] : t; };
   function sections(list, src) {
     const out = [];
     for (const x of (Array.isArray(list) ? list : []).filter(Boolean)) {
@@ -64,6 +65,10 @@
     const d = P.parseDate(s(a.date)); if (g.date) a.date = g.date; else if (d && !Z.compare(text, [], {date: d}, {ai: true, today: ''}).every(x => x.id !== '+fd' + d)) a.date = '';
     if (g.valid) a.validity = g.valid;
     a.sections = neat(single(sections(a.sections, src), text)); const secret = hush(a.sections, text, own.left); a.sections = a.sections.filter(y => y.blocks.length);
+    // "Your company is X" says only what the client details already show
+    const names = [c.name, c.company].map(x => bare(s(x))).filter(Boolean), idle = t => { const m = /^(?:your (?:company|name) is|you are|you represent|you are from)\s+(.+)$/i.exec(s(t)); return !!m && names.includes(bare(m[1])); };
+    for (const y of a.sections) if (y.kind === 'needs') y.blocks = y.blocks.map(b => b.type === 'list' && Array.isArray(b.items) ? {...b, items: b.items.filter(t => !idle(t))} : b).filter(b => b.type !== 'list' || b.items.length);
+    a.sections = a.sections.filter(y => y.blocks.length);
     // What the AI says it left out counts only where it is really gone and is a note, a greeting or a request. Anything else is a fact, and the comparison reports it as missing
     const got = new Set(stems(words(a.sections))), about = /\b(notes?|minutes) (from|of) (the |our |a )?(call|meeting|chat)\b/i, mine = [...own.left, ...own.said].map(bare);
     a.left_out = (Array.isArray(a.left_out) ? a.left_out : []).map(x => Z.clean(s(x)).text.trim()).filter(x => { if (!x || Z.headKind(x)) return false; if (about.test(x) && x.length < 120 || mine.includes(bare(x))) return true; const r = Z.sort(x, today); return !!(r.left.length || r.said.length) && !r.blocks.length && inside(x, got) < .7 || r.left.length > 0 && inside(x, got) < .7; });

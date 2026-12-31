@@ -44,8 +44,8 @@ const keys = {openai: () => env('OPENAI_API_KEY') || env('OpenAI'), gemini: () =
 
 const post = (url, headers, body, ms = 280000) => fetch(url, {method: 'POST', signal: AbortSignal.timeout(ms), headers: {'Content-Type': 'application/json', ...headers}, body: JSON.stringify(body)});
 const ask = {
-  async openai(text, model, ms) {
-    const r = await post('https://api.openai.com/v1/responses', {Authorization: `Bearer ${keys.openai()}`}, {model, store: false, reasoning: {effort: EFFORT}, max_output_tokens: 20000,
+  async openai(text, model, ms, effort) {
+    const r = await post('https://api.openai.com/v1/responses', {Authorization: `Bearer ${keys.openai()}`}, {model, store: false, reasoning: {effort}, max_output_tokens: 20000,
       instructions: RULES, input: [{role: 'user', content: text}], text: {format: {type: 'json_schema', name: 'proposal', strict: true, schema: SCHEMA}}}, ms), data = await r.json().catch(() => ({}));
     if (!r.ok) {
       const {code: c, type, param} = data && data.error || {}; console.error(model, r.status, c, type, param); // never OpenAI's message, the text or the key
@@ -69,8 +69,8 @@ const ask = {
   }
 };
 
-async function one(who, text, model, ms) { // one model's answer: {result, used} or {error}
-  let out, result; try { out = await ask[who](text, model, ms); } catch (e) { console.error(model, e && e.name); return {error: [504, 'ai', e && e.name === 'TimeoutError' ? 'The AI took too long.' : 'The AI could not be reached.']}; }
+async function one(who, text, model, ms, effort) { // one model's answer: {result, used} or {error}
+  let out, result; try { out = await ask[who](text, model, ms, effort); } catch (e) { console.error(model, e && e.name); return {error: [504, 'ai', e && e.name === 'TimeoutError' ? 'The AI took too long.' : 'The AI could not be reached.']}; }
   if (out.error) return out;
   try { result = JSON.parse(out.text); } catch { return {used: out.used, error: [502, 'ai', 'The AI\'s answer could not be read.']}; }
   return result && Array.isArray(result.sections) && result.sections.length ? {result, used: out.used} : {used: out.used, error: [502, 'ai', 'The AI found nothing to sort.']};
@@ -93,10 +93,11 @@ async function handle(req) {
   if (text.length > MAX_CHARS) return say(413, 'size', `This text is too long to sort with AI. The limit is ${MAX_CHARS.toLocaleString('en-US')} characters.`);
   const full = await count(who, ip); if (full) return say(429, 'limit', full);
 
+  const effort = ['low', 'medium', 'high'].includes(body.effort) ? body.effort : EFFORT; // build/live.sh compares them
   const first = body.provider === 'gpt-5.4' ? 'gpt-5.4-2026-03-05' : env('OPENAI_MODEL') || FIRST;
   const tries = who === 'gemini' ? [['gemini', 280000]] : first === BACKUP ? [[first, 280000]] : [[first, 150000], [BACKUP, 125000]];
   let out; for (const [model, ms] of tries) {
-    const t = Date.now(); out = await one(who, text, model, ms);
+    const t = Date.now(); out = await one(who, text, model, ms, effort);
     console.log(out.error ? 'failed' : 'sorted', model, ...(out.used || []), Date.now() - t + 'ms'); if (!out.error || out.stop) break;
   }
   if (out.error) return say(...out.error);

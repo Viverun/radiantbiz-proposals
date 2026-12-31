@@ -213,7 +213,7 @@
     const whole = !editor.textContent.trim() || wholeSelected();
     const plain = d.getData('text/plain'), src = d.getData('text/html') ? Z.toText(blocks, {}) : plain;
     if (whole && agreed) { // the standard template itself, filled in
-      const before = state(), text = d.getData('text/html') && blocks.length > 5 ? K.flat(blocks) : typed, r = K.read(text, today()); if (sample) mark('');
+      const before = state(), full = K.flat(blocks, true), text = d.getData('text/html') && blocks.length > 5 ? K.agreement(full) ? full : K.flat(blocks) : typed, r = K.read(text, today()); if (sample) mark('');
       setFields({date: today(), ...r.fields}); needRef(); editor.innerHTML = P.toHtml(r.blocks); editor.scrollTop = 0; origin = {text, whole: false, open: [], notes: [], gaps: r.gaps, unsaid: r.unsaid, cut: r.cut.map(c => ({name: c.name, text: c.text}))}; origin.html = editor.innerHTML;
       say('This is the standard template. Its fixed sections are already in place, so only the client details, the scope, the exclusions and the fees were taken from it.', back(before)); later(0); return;
     }

@@ -181,24 +181,28 @@ window.PS_LAYOUT = (() => {
       const y0 = 84, y1 = 486, h = y1 - y0, own = photos.cover, ph = 196;
       doc.save().rect(0, y0, W, h).clip(); doc.rect(0, y0, W, h).fill(C.deep);
       if (own) { photo(own, 0, y0, W, ph); doc.rect(0, y0 + ph, W, h).fill(C.deep); waves(0, W, y0 + ph, 11, 11, 3, ['#2d9f95', '#5f8fc4'], .8); }
-      else { const pw = W * 1.07, pih = pw * 1269 / 1600; doc.image(window.PS_COVER, W - pw, y1 - pih, {width: pw}); }
+      else { const pw = W * 1.17, pih = pw * 1269 / 1600; doc.image(window.PS_COVER, W - pw + 6, y1 - pih, {width: pw}); }
       doc.restore(); doc.rect(0, y1 + 3, W, 60).fill(C.white); doc.rect(0, y1, W, 4).fill(C.teal);
-      const base = own ? y0 + ph + 108 : y0 + 100, tw = own ? 430 : 246; let y = base + 24;
-      say('ENGAGEMENT', L, base - 48, 'sBold', 46, C.white, {track: .6}); say('AGREEMENT', L, base, 'sBold', 46, C.white, {track: .6}); doc.rect(L + 1, y - 6, 64, 3).fill(own ? '#2d9f95' : '#7fd3cb');
-      if (subject) { let z = 14.5, ls; do { ls = wrap([{t: subject}], tw, z, 'sIt'); z -= .5; } while (ls.length > 2 && z > 9); ls.forEach((l, i) => drawLine(l, L + 1, y + 17 + i * 17, z + .5, C.white)); y += ls.length * 17 + 5; }
-      if (!own || !subject) para(CARD.line, L + 1, y + 6, tw - 12, 'sReg', 11.4, 16, '#e3f4f1');
-      // who it is for, who made it, and when: every place is shown, filled or not
-      y = y1 + 36; const who = [f.client, f.company].filter(Boolean), by = [f.consultant, f.role].filter(Boolean), lw = 285;
-      say('Prepared for', L, y, 'sReg', 10.4, C.teal);
-      if (who.length) { small(who[0], L, y + 24, lw, 20, C.title, 'sBold'); [f.client && f.position, who[1]].filter(Boolean).forEach((t, i) => small(t, L, y + 41 + i * 14.5, lw, 11.4, C.note)); }
-      else gapNote('[Full Name of Person Inquiring]', L, y + 9, 12);
-      const yb = y + (who.length && f.client && f.position && who[1] ? 84 : 78); doc.rect(L, yb - 15, lw, .7).fill(C.soft); say('Prepared by', L, yb, 'sReg', 10.4, C.teal);
-      if (by.length) { small(by[0], L, yb + 17, lw, 13, C.title, 'sBold'); if (by[1]) small(by[1], L, yb + 31, lw, 10.8, C.note); } else if (final) small('RadiantBiz Corporate Services (DIFC) Limited', L, yb + 17, lw, 12, C.title, 'sBold'); else gapNote('[Consultant Name]', L, yb + 7, 11);
-      const rx = 366, rw = R - rx, rows = [['Reference No.', f.ref || '[ENG-YYYY-XXXX]', !f.ref], ['Date', LONG(f.date) || '[DD Month YYYY]', !f.date], ['Valid until', LONG(f.valid) || '[DD Month YYYY]', !f.valid]];
-      rows.forEach(([a, b, no], i) => { const ry = y - 14 + i * 42; if (i) doc.rect(rx, ry, rw, .7).fill(C.soft); say(a, rx, ry + 14, 'sReg', 10.4, C.teal); if (no) gapNote(b, rx, ry + 18, 10.6); else small(b, rx, ry + 30, rw, 13, C.title, 'sBold'); });
+      // the title runs across the page, the line about RadiantBiz and the services stand beside the picture
+      const base = own ? y0 + ph + 60 : y0 + 54, title = 'ENGAGEMENT AGREEMENT'; let tz = 46; while (width(title, 'sBold', tz) + title.length * .4 > FULL) tz -= .25;
+      say(title, L - 1, base, 'sBold', tz, C.white, {track: .4}); doc.rect(L, base + 13, 64, 3).fill(own ? '#2d9f95' : '#7fd3cb');
+      let y = base + 34, two = 0; if (subject) { let q = 15, ls; do { ls = wrap([{t: subject}], FULL, q, 'sIt'); q -= .5; } while (ls.length > 1 && q > 11.5); ls.slice(0, 2).forEach((l, i) => drawLine(l, L, y + i * 18, q + .5, C.white)); two = ls.length > 1; y += Math.min(2, ls.length) * 17.5; }
+      if (!two) { say(CARD.line, L, y, 'sReg', 11.6, '#e3f4f1'); y += 18; }
+      const names = PROFILE.services.map(x => x[0]);
+      if (own) { const cw = FULL / 3; names.forEach((t, i) => { const x = L + (i % 3) * cw, v = y + 12 + Math.floor(i / 3) * 21; doc.rect(x, v - 6.4, 5, 5).fill(MINT); say(t, x + 13, v, 'sReg', 10.8, C.white); }); }
+      else { const pw = 186, rh = 23.4, hh = 31 + names.length * rh; y = Math.max(y + 4, 211); doc.save().rect(L, y, pw, hh).fillOpacity(.62).fill('#0b4a55').restore(); doc.rect(L, y, 3, hh).fill('#7fd3cb'); say('What we do', L + 15, y + 20, 'sBold', 12, '#bfeae4');
+        names.forEach((t, i) => { const v = y + 28 + i * rh; doc.save().rect(L + 15, v, pw - 27, .5).fillOpacity(.35).fill(C.white).restore(); small(t, L + 15, v + 15.6, pw - 27, 11, C.white); }); }
+      // who it is for, who made it, and when: two columns on the same four lines, and every place is shown, filled or not
+      const rx = 366, lw = 300, rw = R - rx, top = y1 + 10, rh = 45.5, job = [f.position, f.company].filter(Boolean).join(', '), cell = (row, x, w, label, v, hint, zv = 13, none) => {
+        const cy = top + row * rh; if (row) doc.rect(x, cy, w, .7).fill(C.soft); say(label, x, cy + 15, 'sReg', 10, C.teal);
+        if (v) small(v, x, cy + 33, w - 4, zv, C.title, 'sBold'); else if (none) say(none, x, cy + 32, 'sIt', 11, C.note); else gapNote(hint, x, cy + 18.5, 10.6); };
+      cell(0, L, lw, 'Prepared for', f.client || (f.company && !f.client ? f.company : ''), '[Full Name of Person Inquiring]', 18); cell(0, rx, rw, 'Reference No.', f.ref, '[ENG-YYYY-XXXX]');
+      cell(1, L, lw, 'Title / Company', f.client || !f.company ? job : f.position, '[Title / Company, if applicable]', 13, f.client || f.company ? 'Not given' : ''); cell(1, rx, rw, 'Date', LONG(f.date), '[DD Month YYYY]');
+      cell(2, L, 178, 'Email', f.email, '[Email Address]', 12); cell(2, L + 178, lw - 178, 'Phone', f.phone, '[Phone No.]', 12); cell(2, rx, rw, 'Valid until', LONG(f.valid), '[DD Month YYYY]');
+      const by = [f.consultant, f.role].filter(Boolean).join(', '); cell(3, L, lw, 'Prepared by', by || (final ? 'RadiantBiz Corporate Services (DIFC) Limited' : ''), '[Consultant Name, Role]'); cell(3, rx, rw, 'Contact', 'info@radiantbizdifc.com', '', 12);
       // RadiantBiz in four facts
-      const sy = 672, sh = 72, cw = FULL / 4, z = even(CARD.facts.map(x => x[1]), cw - 20, 13, 'sBold'), zs = even(CARD.facts.map(x => x[2]), cw - 20, 9.6); doc.rect(L, sy, FULL, sh).fill(SAGE); doc.rect(L, sy, FULL, 2.4).fill(C.teal);
-      CARD.facts.forEach(([a, b, c], i) => { const x = L + i * cw; if (i) doc.rect(x, sy + 16, .7, sh - 30).fill('#c5d6d3'); say(a, x + 12, sy + 23, 'sReg', 9.6, C.teal); say(b, x + 12, sy + 41, 'sBold', z, C.title); say(c, x + 12, sy + 56, 'sReg', zs, C.note); });
+      const sy = 686, sh = 66, cw = FULL / 4, z = even(CARD.facts.map(x => x[1]), cw - 20, 13, 'sBold'), zs = even(CARD.facts.map(x => x[2]), cw - 20, 9.6); doc.rect(L, sy, FULL, sh).fill(SAGE); doc.rect(L, sy, FULL, 2.4).fill(C.teal);
+      CARD.facts.forEach(([a, b, c], i) => { const x = L + i * cw; if (i) doc.rect(x, sy + 16, .7, sh - 30).fill('#c5d6d3'); say(a, x + 12, sy + 20, 'sReg', 9.6, C.teal); say(b, x + 12, sy + 38, 'sBold', z, C.title); say(c, x + 12, sy + 52.5, 'sReg', zs, C.note); });
     }
     // what the notes did not give: always marked, never guessed
     // The PDF that is saved says so in plain words, without brackets
@@ -274,8 +278,15 @@ window.PS_LAYOUT = (() => {
     // One template for every length: these sizes only tighten slightly when that saves a nearly empty last page
     var S = 10.7; let LEAD = 13.9, squeeze = 1, ids = 0; const atoms = [];
     let fresh = false, sec = null; const add = a => { atoms.push({gap: 0, h: 0, fresh, sec, ...a, ...(a.gap ? {gap: a.gap * squeeze} : {})}); fresh = false; return atoms[atoms.length - 1]; };
+    const STOP = /[.!?][”"’)\]]*\s+(?=[“"‘(\[]?[A-Z0-9])/g, SHORT = /\b(?:no|mr|mrs|ms|dr|st|art|sec|vs|e\.g|i\.e|etc|ltd|inc|co|approx|incl|excl)\.\s*$/i;
+    function sentences(runs, most) { // -> the same words as several lists of runs, each at most so many characters where the sentences allow it
+      const t = runs.map(q => q.t).join(''), ends = []; for (const m of t.matchAll(STOP)) if (!SHORT.test(t.slice(0, m.index + 1))) ends.push(m.index + m[0].length);
+      const cuts = [0]; let last = 0; for (const e of [...ends, t.length]) { if (e - cuts.at(-1) > most && last > cuts.at(-1)) cuts.push(last); last = e; } cuts.push(t.length);
+      return cuts.slice(1).map((to, i) => { const from = cuts[i]; let at = 0; return runs.map(q => { const a = at; at += q.t.length; return {...q, t: q.t.slice(Math.max(0, from - a), Math.max(0, to - a))}; }).filter(q => q.t); });
+    }
+    const chars = (w, size, lines) => Math.floor(lines * w / (size * .5)), long = (runs, w, size, lead) => { const n = wrap(runs, w, size).length; return n * lead > (BOT - TOP) * .82 ? sentences(runs, chars(w, size, 16)) : [runs]; };
     function textAtoms(lines, {x = L, gap, size = S, lead = LEAD, color = C.ink, mark, keep, justify = true, item}) {
-      lines.forEach((l, i) => add({item, line: lead, para: i > 0, gap: i ? 0 : gap, h: lead, keepNext: keep || (lines.length > 1 && (i === 0 || i === lines.length - 2)),
+      lines.forEach((l, i) => add({item, line: lead, para: i > 0, hard: keep, gap: i ? 0 : gap, h: lead, keepNext: keep || (lines.length > 1 && (i === 0 || i === lines.length - 2)),
         draw: y => { if (!i && mark) mark(y + size * .98); drawLine(l, x, y + size * .98, size, color, {fit: justify ? (typeof justify === 'number' ? justify : R - x) : 0}); }}));
     }
 
@@ -329,6 +340,10 @@ window.PS_LAYOUT = (() => {
       if (sum(mins) >= FULL) cw = mins.map(m => m * FULL / sum(mins));
       else if (sum(maxs) <= FULL) { const flex = maxs.map((m, i) => numeric[i] ? 0 : m); cw = maxs.map((m, i) => m + (FULL - sum(maxs)) * flex[i] / (sum(flex) || 1)); }
       else { // narrow columns get their natural width, the rest share what is left by content
+        for (let c = 1; c < n; c++) { // a long column title takes two lines, so the words of the first column get the room
+          let data = 18, two = 18; cells.forEach((r, i) => r.forEach(x => { if (x.c !== c || x.cs > 1 || kinds[i] === 'group') return; const l = wrap(runsOf(x, kinds[i]), 9999, size), most = Math.max(0, ...l.map(q => q.w)); if (kinds[i] !== 'head') { data = Math.max(data, most + 2 * pad + 1); return; } let w = most; for (let t = most * .5; t < most; t += 4) if (wrap(runsOf(x, 'head'), t, size).length < 3 && t + 2 * pad + 1 >= mins[c]) { w = t; break; } two = Math.max(two, w + 2 * pad + 1); }));
+          maxs[c] = Math.max(mins[c], Math.min(maxs[c], Math.max(data, two)));
+        }
         let open = [...Array(n).keys()], room = FULL;
         for (let hit = true; hit && open.length > 1;) {
           hit = false;
@@ -349,6 +364,17 @@ window.PS_LAYOUT = (() => {
         return Math.max(lead + 2 * PY, ...r.filter(c => c.rs === 1).map(c => c.hh));
       });
       cells.forEach((r, i) => r.forEach(c => { if (c.rs > 1) { const s = sum(heights.slice(i, i + c.rs)); if (c.hh > s) heights[i + c.rs - 1] += c.hh - s; } }));
+      // a row taller than a page goes on in a second row, cut where a sentence ends
+      const huge = cells.findIndex((r, i) => heights[i] > (BOT - TOP) * .6 && r.every(c => c.rs === 1));
+      if (huge >= 0) {
+        const halves = rows[huge].map(c => {
+          const t = plain(c); if (c.lines.length * lead < (BOT - TOP) * .3) return [c.runs, []];
+          let q = sentences(c.runs, t.length / 2); if (q.length < 2) { const m = t.indexOf(' ', t.length / 2) + 1 || t.length; let at = 0; const part = (from, to) => { at = 0; return c.runs.map(x => { const a = at; at += x.t.length; return {...x, t: x.t.slice(Math.max(0, from - a), Math.max(0, to - a))}; }).filter(x => x.t); }; q = [part(0, m), part(m, t.length)]; }
+          return [q[0], q.slice(1).flat()];
+        });
+        const fresh2 = k => rows[huge].map((c, i) => ({runs: halves[i][k], cs: c.cs, rs: 1}));
+        return tableAtoms({rows: [...rows.slice(0, huge), fresh2(0), fresh2(1), ...rows.slice(huge + 1)]}, gap);
+      }
       const plainRows = cells.every(r => r.every(c => c.rs === 1)), drawRow = i => (y, e = 0) => {
         const k = kinds[i], h = heights[i] + e, fill = {total: C.teal, group: C.group, head: C.title, sub: '#eef3f9'}[k];
         const from = i && cells.slice(0, i).flatMap((r, a) => r.filter(c => a + c.rs > i)); // cells that reach down into this row keep their own fill
@@ -365,7 +391,7 @@ window.PS_LAYOUT = (() => {
       };
       const id = ++ids, headH = sum(heights.slice(0, head)), drawHead = y => { for (let k = 0; k < head; k++) { drawRow(k)(y); y += heights[k]; } };
       const joined = i => cells.slice(0, i + 1).some((r, a) => r.some(c => a + c.rs - 1 > i));
-      cells.forEach((r, i) => add({gap: i ? 0 : gap, h: heights[i], draw: drawRow(i), grow: plainRows ? 3.4 : 0, group: id, groupH: sum(heights), after: i === cells.length - 1 ? 5 : 0,
+      cells.forEach((r, i) => add({gap: i ? 0 : gap, h: heights[i], draw: drawRow(i), grow: plainRows ? 3.4 : 0, group: id, groupH: sum(heights), after: i === cells.length - 1 ? 5 : 0, hard: i < head || kinds[i] === 'group' || joined(i),
         keepNext: i < cells.length - 1 && (cells.length <= 7 || i < head + 1 || i === cells.length - 2 || kinds[i] === 'group' || joined(i) || /sub|total/.test(kinds[i + 1])), repeat: head && i >= head ? {h: headH, draw: drawHead} : null}));
     }
 
@@ -376,7 +402,7 @@ window.PS_LAYOUT = (() => {
       const ls = wrap([{t}], FULL - TAB - 12, size, 'sBold'), h = Math.max(TAB, ls.length * size * 1.25) + 6, id = 's' + n;
       const again = wrap([{t: t + ' (continued)'}], FULL - TAB - 12, size, 'sBold').slice(0, 1);
       sec = {n, rep: {h: TAB + 14, draw: y => { doc.rect(L, y, TAB, TAB).fill(C.teal); say(n + '.', L + TAB / 2 + .6, y + 17.4, 'sBold', 13.4, C.white, {center: true}); drawLine(again[0], L + TAB + 12, y + 18, size, C.title); doc.rect(L + TAB, y + TAB - .7, FULL - TAB, .7).fill(C.soft); }}};
-      add({k: 'h2', label, num: n, dest: id, gap, h, after: 8, keepNext: true, draw: y => { doc.addNamedDestination(id, 'XYZ', null, y - 14, null); doc.rect(L, y, TAB, TAB).fill(C.teal); say(n + '.', L + TAB / 2 + .6, y + 17.4, 'sBold', 13.4, C.white, {center: true}); ls.forEach((l, i) => drawLine(l, L + TAB + 12, y + 18 + i * size * 1.25, size, C.title)); doc.rect(L + TAB, y + TAB - .7, FULL - TAB, .7).fill(C.soft); doc.outline.addItem(n + '. ' + t); }});
+      add({k: 'h2', hard: true, label, num: n, dest: id, gap, h, after: 8, keepNext: true, draw: y => { doc.addNamedDestination(id, 'XYZ', null, y - 14, null); doc.rect(L, y, TAB, TAB).fill(C.teal); say(n + '.', L + TAB / 2 + .6, y + 17.4, 'sBold', 13.4, C.white, {center: true}); ls.forEach((l, i) => drawLine(l, L + TAB + 12, y + 18 + i * size * 1.25, size, C.title)); doc.rect(L + TAB, y + TAB - .7, FULL - TAB, .7).fill(C.soft); doc.outline.addItem(n + '. ' + t); }});
     }
     const tick = (x, y, s, on) => { doc.lineWidth(.9).strokeColor(on ? C.teal : C.sub3); if (on) { doc.rect(x, y, s, s).fill(C.teal); doc.lineWidth(1.25).strokeColor(C.white).moveTo(x + s * .22, y + s * .52).lineTo(x + s * .43, y + s * .73).lineTo(x + s * .8, y + s * .27).stroke(); } else doc.rect(x, y, s, s).stroke(); };
     const cross = (x, y, s) => doc.lineWidth(1.2).strokeColor('#9b3b3b').moveTo(x, y).lineTo(x + s, y + s).moveTo(x + s, y).lineTo(x, y + s).stroke();
@@ -404,6 +430,7 @@ window.PS_LAYOUT = (() => {
         else if (b.k === 'p' && b.runs.every(r => r.b || !r.t.trim()) && t.length < 90 && !/[.;,]$/.test(t)) { textAtoms(wrap([{t}], FULL, S, 'sBold'), {gap: /^h/.test(prev) ? 0 : 9, color: C.sub3, keep: true, justify: false}); atoms[atoms.length - 1].after = 1.5; prev = 'h4'; continue; }
         else if (b.k === 'p') {
           const note = /^\s*(\*|note\b|\(\*)/i.test(t) && b.runs.every(r => r.i || r.b || r.t.length < 3);
+          if (!note) { const parts = long(b.runs, FULL, S, LEAD); if (parts.length > 1) { parts.forEach((q, i) => textAtoms(wrap(q, FULL, S), {gap: i ? 4 : /^h/.test(prev) ? 0 : 7.5})); prev = 'p'; before = t; continue; } }
           const ls = wrap(b.runs, FULL, note ? 9.6 : S), last = atoms[atoms.length - 1];
           if (note && last && last.group) { last.keepNext = true; const extra = 12 + ls.length * 12.4; for (const a of atoms) if (a.group === last.group) a.groupH += extra; } // a note stays under its table
           textAtoms(ls, {gap: /^h/.test(prev) ? 0 : 7.5, keep: prev === 'h2' && ls.length < 5, ...(note ? {size: 9.6, lead: 12.4, color: C.note} : {})});
@@ -412,7 +439,7 @@ window.PS_LAYOUT = (() => {
           const lvl = Math.min(3, b.lvl), x = L + 21 + lvl * 20;
           counters.length = lvl + 1; counters[lvl] = b.ord ? (counters[lvl] || 0) + 1 : 0;
           const num = counters[lvl], on = inScope, mark = b.ord ? y => say(num + '.', x - 6, y, 'sBold', S, C.teal, {right: true}) : y => !lvl && on ? tick(x - 19, y - 8.6, 9.6, true) : !lvl && style === 'out' ? cross(x - 17.4, y - 7, 6.4) : lvl % 2 ? doc.circle(x - 10.4, y - 3.2, 1.6).lineWidth(.7).strokeColor(C.ink).stroke() : doc.circle(x - 11, y - 3.3, 1.9).fill(C.teal);
-          textAtoms(wrap(b.runs, R - x, S), {x, gap: prev === 'li' ? 4 : /^h/.test(prev) ? 0 : 4.5, mark, item: ++ids});
+          const it = ++ids; long(b.runs, R - x, S, LEAD).forEach((q, i) => textAtoms(wrap(q, R - x, S), {x, gap: i ? 4 : prev === 'li' ? 4 : /^h/.test(prev) ? 0 : 4.5, mark: i ? null : mark, item: it}));
           if (colon) atoms[atoms.length - 1].keepNext = true;
         } else if (b.k === 'table') { if (prev === 'p' && atoms.length && before.length < 70 && !/[.;!?]$/.test(before)) atoms[atoms.length - 1].keepNext = true; tableAtoms(b, /^h/.test(prev) ? 2 : 8); } // a short line above a table is its title
         else if (b.k === 'break') { if (atoms.length) { atoms[atoms.length - 1].keepNext = false; fresh = true; } continue; } // the New page button
@@ -426,14 +453,14 @@ window.PS_LAYOUT = (() => {
       const head = y => { doc.addNamedDestination('s' + s.n, 'XYZ', null, y - 14, null); doc.rect(L, y - 1, FULL, .7).fill(C.soft); doc.rect(L, y - 1, TAB, TAB).fill(C.title); say(s.n + '.', L + TAB / 2 + .6, y + 16.2, 'sBold', 13, C.white, {center: true}); hl.forEach((l, i) => drawLine(l, L + TAB + 10, y + 15.8 + i * 15.6, 12.6, C.title)); doc.outline.addItem(s.n + '. ' + s.head); };
       const ha = wrap([{t: s.head + ' (continued)'}], SX - L - TAB - 22, 12.6, 'sBold');
       sec = {n: s.n, rep: {h: Math.max(TAB, ha.length * 15.6) + 12, side: true, draw: y => { doc.rect(L, y - 1, FULL, .7).fill(C.soft); doc.rect(L, y - 1, TAB, TAB).fill(C.title); say(s.n + '.', L + TAB / 2 + .6, y + 16.2, 'sBold', 13, C.white, {center: true}); ha.forEach((l, i) => drawLine(l, L + TAB + 10, y + 15.8 + i * 15.6, 12.6, C.title)); }}};
-      let first = true; const text = (runs, o = {}) => { const x = SX + (o.in || 0), ls = wrap(runs, R - x, o.size || LS); ls.forEach((l, i) => { const top = first, lead = o.lead || LL; first = false; add({line: lead, para: i > 0, side: true, ...(top ? {k: 'h2', label: s.head, num: s.n, dest: 's' + s.n} : {}), gap: top ? 20 : i ? 0 : o.gap || 7, h: lead + (top ? 5 : 0), keepNext: i === 0 && ls.length > 1 || i === ls.length - 2, draw: y => { if (top) head(y); if (!i && o.mark) o.mark(y + (top ? 5 : 0) + (o.size || LS) * .98); drawLine(l, x, y + (top ? 5 : 0) + (o.size || LS) * .98, o.size || LS, o.color || C.ink); }}); }); };
+      let first = true; const text = (whole, o = {}) => long(whole, R - SX - (o.in || 0), LS, LL).forEach((runs, part) => { if (part) o = {...o, mark: null, gap: 4}; const x = SX + (o.in || 0), ls = wrap(runs, R - x, o.size || LS); ls.forEach((l, i) => { const top = first, lead = o.lead || LL; first = false; add({line: lead, para: i > 0, side: true, ...(top ? {k: 'h2', label: s.head, num: s.n, dest: 's' + s.n} : {}), gap: top ? 20 : i ? 0 : o.gap || 7, h: lead + (top ? 5 : 0), keepNext: i === 0 && ls.length > 1 || i === ls.length - 2, draw: y => { if (top) head(y); if (!i && o.mark) o.mark(y + (top ? 5 : 0) + (o.size || LS) * .98); drawLine(l, x, y + (top ? 5 : 0) + (o.size || LS) * .98, o.size || LS, o.color || C.ink); }}); }); });
       let count = 0; const only = () => { if (first) { first = false; add({k: 'h2', label: s.head, num: s.n, dest: 's' + s.n, gap: 20, h: hh, keepNext: true, draw: head}); } };
       if (s.body.length === 0) only();
       for (const b of s.body) {
         if (b.k !== 'li') count = 0;
-        if (b.k === 'table') { only(); const so = atoms.slice(from).reduce((a, x) => a + x.gap + x.h, 0) - 20; tableAtoms(b, Math.max(10, hh + 8 - so)); if (atoms[atoms.length - 1].group) atoms[atoms.length - 1].after = 8; } // an extra point holds what the team put there
+        if (b.k === 'table') { only(); const so = atoms.slice(from).reduce((a, x) => a + x.gap + x.h, 0) - 20; tableAtoms(b, Math.max(10, hh + 18 - so)); if (atoms[atoms.length - 1].group) atoms[atoms.length - 1].after = 8; } // an extra point holds what the team put there
         else if (b.k === 'li') { const lvl = Math.min(3, b.lvl || 0), x = 14 + lvl * 14, num = b.ord ? ++count : 0; text(b.runs, {in: x, gap: 4, mark: y => num ? say(num + '.', SX + x - 4, y, 'sBold', LS, C.teal, {right: true}) : doc.circle(SX + x - 8, y - 3.2, 1.8).fill(C.teal)}); }
-        else if (b.k) { const t = plain(b); if (t) text(final && /^\[[^\]]*\]$/.test(t) ? [{t: 'To be confirmed', i: true}] : b.k === 'h3' ? [{t, b: true}] : b.runs); }
+        else if (b.k) { const t = plain(b); if (t) text(final && /^\[[^\]]*\]$/.test(t) ? [{t: 'To be confirmed', i: true}] : b.k === 'h3' ? [{t, b: true}] : b.runs, b.k === 'h3' ? {gap: 10} : {}); const e = atoms[atoms.length - 1]; if (b.k === 'h3' || /:$/.test(t)) { e.keepNext = true; if (b.k === 'h3') e.hard = true; } }
         else if (typeof b === 'string') text([{t: b}]); else if (b.b) text([{t: b.b, b: true}, {t: b.t}]);
         else if (b.lists) { atoms[atoms.length - 1].keepNext = true; kyc(b.lists); } else textAtomsNote(b.note);
       }
@@ -479,7 +506,7 @@ window.PS_LAYOUT = (() => {
       addressed();
       section('2', K.MAIN.A); if (photos.offer || slots) add({gap: 0, h: 128, after: 9, draw: y => photos.offer ? photo(photos.offer, L, y, FULL, 128) : emptySlot('Photo space: for this service', L, y, FULL, 128)});
       flow(part.A, 'scope');
-      add({k: 'sub', gap: 19, h: 21, after: 6, keepNext: true, draw: y => { say(K.MAIN.B, L, y + 14, 'sBold', 13.6, C.sub); doc.rect(L, y + 20, FULL, .7).fill(C.soft); }}); flow(part.B, 'out');
+      add({k: 'sub', hard: true, gap: 19, h: 21, after: 6, keepNext: true, draw: y => { say(K.MAIN.B, L, y + 14, 'sBold', 13.6, C.sub); doc.rect(L, y + 20, FULL, .7).fill(C.soft); }}); flow(part.B, 'out');
       section('3', K.MAIN.C); flow(part.C, 'fees');
       // Short lists stay whole; longer ones never leave a single item behind or carry one over
       for (let i = 0; i < atoms.length; i++) {
@@ -506,7 +533,8 @@ window.PS_LAYOUT = (() => {
         for (let q = 0; q < part.length;) { // taller than a page: whole paragraphs, short lists and tables with their titles
           let e = q; while (e < part.length - 1 && (part[e].keepNext || part[e + 1].para)) e++;
           const chunk = part.slice(q, e + 1); q = e + 1;
-          if (high(chunk) > PH - 50) chunk.forEach(a => units.push([a])); else units.push(chunk);
+          if (high(chunk) <= PH - 50) { units.push(chunk); continue; }
+          for (let v = 0; v < chunk.length;) { let z = v; while (z < chunk.length - 1 && (chunk[z].hard || chunk[z + 1].para)) z++; const c = chunk.slice(v, z + 1); v = z + 1; if (high(c) <= PH - 50) units.push(c); else c.forEach(a => units.push([a])); }
         }
       }
       const n = units.length, heads = units.map(u => { const a = u[0], r = a.k !== 'h2' && a.sec.rep; if (!r) return 0; return r.side && a.side ? 0 : r.h; });
@@ -574,7 +602,7 @@ window.PS_LAYOUT = (() => {
       const {cols, rows} = best.list, tocH = best.list.h + best.stretch, row = 17.4 + best.stretch / rows, cw = cols > 1 ? (FULL - 24 - 34) / 2 : FULL - 30; doc.rect(L, tocY, FULL, tocH - 8).fill('#f3f7fb'); doc.rect(L, tocY, 3, tocH - 8).fill(C.teal); say('Contents', L + 14, tocY + 19, 'sBold', 12.4, C.title);
       [...best.out.filter(o => o.a && o.a.k === 'h2'), {page: best.pages, a: {label: GLOBAL.label, dest: 'world'}}, {page: best.pages + 1, a: {label: LEADERS.label, dest: 'leaders'}}].forEach((o, i) => {
         const x = L + 14 + Math.floor(i / rows) * (cw + 32), by = tocY + 39 + (row - 17.4) / 2 + (i % rows) * row, pg = String(o.page + 3), pw = width(pg, 'sBold', 10.4), nw = o.a.num ? 20 : 0;
-        if (nw) say(o.a.num + '.', x, by, 'sBold', 10.4, C.teal); const tw = say(o.a.label, x + nw, by, 'sReg', 10.4, C.ink); say(pg, x + cw, by, 'sBold', 10.4, C.title, {right: true});
+        if (nw) say(o.a.num + '.', x, by, 'sBold', 10.4, C.teal); const most = cw - pw - nw - 10; let lb = clean(o.a.label), lz = 10.4; if (width(lb, 'sReg', lz) > most) lb = lb.replace(/\s*\([^()]*\)\s*$/, ''); while (width(lb, 'sReg', lz) > most && lz > 9.2) lz -= .2; if (width(lb, 'sReg', lz) > most) { while (width(lb + '…', 'sReg', lz) > most) lb = lb.slice(0, -1).trimEnd(); lb += '…'; } const tw = say(lb, x + nw, by, 'sReg', lz, C.ink); say(pg, x + cw, by, 'sBold', 10.4, C.title, {right: true});
         doc.save().lineWidth(.7).strokeColor(C.soft).dash(.7, {space: 2.6}).moveTo(x + nw + tw + 6, by - 1.5).lineTo(x + cw - pw - 6, by - 1.5).stroke().undash().restore();
         doc.goTo(x, by - 11, cw, 15, o.a.dest);
       });

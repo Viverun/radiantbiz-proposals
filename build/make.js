@@ -5,7 +5,7 @@ for(const f of ['fonts','cover-art','pictures','brand','parse','tidy','ai','temp
 const P=w.PS_PARSE,Z=w.PS_TIDY,K=w.PS_TEMPLATE,[,,out,src='full',o='{}']=process.argv,opt=JSON.parse(o);
 const D={date:'2026-12-31',valid:'2027-01-14',validText:'14 January 2027',stamp:'31122026'};
 (async()=>{let html,fields,cut=[],gaps=[];
-if(w.PS_SAMPLES[src]){const q=w.PS_SAMPLES[src](D);html=q.html;fields=q.f}else{const r=Z.sort(fs.readFileSync(src,'utf8'),D.date),x=K.arrange(r.blocks);fields={date:D.date,...r.fields};html=P.toHtml(x.blocks);cut=x.cut;gaps=x.gaps}
+if(w.PS_SAMPLES[src]){const q=w.PS_SAMPLES[src](D);html=q.html;fields=q.f}else{const s=fs.readFileSync(src,'utf8'),r=K.holds(s)>3?K.read(s,D.date):Z.sort(s,D.date),x=K.arrange(r.blocks);fields={date:D.date,...r.fields};html=P.toHtml(x.blocks);cut=x.cut;gaps=x.gaps}
 const e=w.document.getElementById('e');e.innerHTML=html;const blocks=P.fromEditor(e);{const h2=P.toHtml(blocks);if(h2!==html){let i=0;while(h2[i]===html[i])i++;console.log('ROUNDTRIP DIFF',JSON.stringify(html.slice(i-30,i+30)),JSON.stringify(h2.slice(i-30,i+30)))}}
 if(opt.dump)console.log(JSON.stringify(fields)),blocks.forEach(b=>console.log(b.k,b.lvl??'',b.runs?b.runs.map(r=>(r.b?'*':'')+r.t).join('|').slice(0,150):b.rows&&b.rows.map(r=>r.map(c=>P.text(c.runs)).join(' | ')).join('\n   ')));
 for(const c of cut)console.log('CUT',c.name,'::',c.text.slice(0,140));
